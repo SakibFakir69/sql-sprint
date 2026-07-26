@@ -13,8 +13,9 @@ import { QueryEditor } from '@/components/query-editor';
 import { SchemaViewer } from '@/components/schema-viewer';
 import { Badge, Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
 import { getPack } from '@/content/registry';
-import { recordAttempt } from '@/db/progress';
+import { markTodayCompleted, recordAttempt } from '@/db/progress';
 import { judgeQuery, seedScratchDb } from '@/lib/judge';
+import { planStreakNudge } from '@/lib/notifications';
 import { openScratchDb } from '@/lib/scratch-db';
 import { outcomeQuality, updateSrs } from '@/lib/srs';
 import { useAppStore, type MockSession } from '@/store/app-store';
@@ -125,6 +126,10 @@ function MockQuestion({ mock, timeLeft }: { mock: MockSession; timeLeft: number 
         quality: outcomeQuality(passed, 0, false),
         nowMs: now,
       });
+      if (passed) {
+        await markTodayCompleted(db, now);
+        planStreakNudge(db);
+      }
       advanceMock(passed);
     } finally {
       runningRef.current = false;
