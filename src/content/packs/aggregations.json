@@ -1,0 +1,1611 @@
+{
+  "id": "aggregations",
+  "title": "Aggregations",
+  "version": 1,
+  "tier": "pro",
+  "schema": {
+    "tables": [
+      {
+        "name": "gyms",
+        "createSql": "CREATE TABLE gyms (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO gyms VALUES (1, 'Iron Peak', 'Denver')",
+          "INSERT INTO gyms VALUES (2, 'Riverside Fitness', 'Austin')",
+          "INSERT INTO gyms VALUES (3, 'Summit Club', 'Boulder')"
+        ]
+      },
+      {
+        "name": "members",
+        "createSql": "CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, plan TEXT NOT NULL, gym_id INTEGER, joined_year INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO members VALUES (1, 'Ava Torres', 'premium', 1, 2022)",
+          "INSERT INTO members VALUES (2, 'Ben Nguyen', 'basic', 1, 2023)",
+          "INSERT INTO members VALUES (3, 'Cara Silva', 'elite', 2, 2021)",
+          "INSERT INTO members VALUES (4, 'Dan Brooks', 'basic', 2, 2023)",
+          "INSERT INTO members VALUES (5, 'Elena Ruiz', 'premium', 3, 2022)",
+          "INSERT INTO members VALUES (6, 'Finn Walsh', 'basic', NULL, 2024)",
+          "INSERT INTO members VALUES (7, 'Gita Rao', 'elite', 1, 2022)",
+          "INSERT INTO members VALUES (8, 'Hugo Klein', 'basic', 2, 2024)",
+          "INSERT INTO members VALUES (9, 'Iris Chen', 'basic', NULL, 2023)",
+          "INSERT INTO members VALUES (10, 'Jonas Berg', 'premium', 3, 2021)",
+          "INSERT INTO members VALUES (11, 'Kai Sato', 'elite', 1, 2024)"
+        ]
+      },
+      {
+        "name": "workouts",
+        "createSql": "CREATE TABLE workouts (id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, activity TEXT NOT NULL, duration_min INTEGER NOT NULL, calories REAL, distance_km REAL)",
+        "seedSql": [
+          "INSERT INTO workouts VALUES (1, 1, 'running', 30, 320, 5.0)",
+          "INSERT INTO workouts VALUES (2, 1, 'running', 45, 480, 7.5)",
+          "INSERT INTO workouts VALUES (3, 1, 'yoga', 60, 180, NULL)",
+          "INSERT INTO workouts VALUES (4, 2, 'cycling', 60, 550, 20.0)",
+          "INSERT INTO workouts VALUES (5, 2, 'cycling', 40, NULL, 14.0)",
+          "INSERT INTO workouts VALUES (6, 3, 'running', 25, 260, 4.2)",
+          "INSERT INTO workouts VALUES (7, 3, 'swimming', 50, 400, 1.5)",
+          "INSERT INTO workouts VALUES (8, 3, 'swimming', 30, NULL, 1.0)",
+          "INSERT INTO workouts VALUES (9, 3, 'yoga', 45, 150, NULL)",
+          "INSERT INTO workouts VALUES (10, 4, 'running', 35, 350, 5.5)",
+          "INSERT INTO workouts VALUES (11, 5, 'cycling', 90, 800, 30.0)",
+          "INSERT INTO workouts VALUES (12, 5, 'yoga', 30, 100, NULL)",
+          "INSERT INTO workouts VALUES (13, 5, 'running', 20, 210, 3.0)",
+          "INSERT INTO workouts VALUES (14, 6, 'running', 55, NULL, 8.0)",
+          "INSERT INTO workouts VALUES (15, 7, 'swimming', 40, 350, 1.2)",
+          "INSERT INTO workouts VALUES (16, 7, 'cycling', 75, 700, 25.0)",
+          "INSERT INTO workouts VALUES (17, 7, 'running', 30, 310, 4.8)",
+          "INSERT INTO workouts VALUES (18, 8, 'yoga', 90, 250, NULL)",
+          "INSERT INTO workouts VALUES (19, 9, 'running', 40, 420, 6.0)",
+          "INSERT INTO workouts VALUES (20, 9, 'cycling', 30, NULL, 10.0)",
+          "INSERT INTO workouts VALUES (21, 10, 'swimming', 60, 500, 2.0)",
+          "INSERT INTO workouts VALUES (22, 10, 'running', 50, 520, 8.2)",
+          "INSERT INTO workouts VALUES (23, 10, 'cycling', 45, 430, 15.0)",
+          "INSERT INTO workouts VALUES (24, 2, 'yoga', 20, 60, NULL)"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ag-01",
+      "prompt": "How many workouts have been logged in total? Return the number in a column called workout_count.",
+      "difficulty": "easy",
+      "hints": [
+        "An aggregate function collapses many rows into a single value.",
+        "COUNT(*) counts rows; alias the result with AS.",
+        "SELECT COUNT(*) AS workout_count FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(*) AS workout_count FROM workouts",
+      "explanation": "COUNT(*) counts every row in the table, regardless of what's in any column. The whole table collapses to one number.",
+      "tags": [
+        "aggregate",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "workout_count"
+        ],
+        "rows": [
+          [
+            24
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-02",
+      "prompt": "How many workouts have a recorded calories value? Return the number in a column called logged_count.",
+      "difficulty": "easy",
+      "hints": [
+        "COUNT can take a column name instead of *.",
+        "COUNT(column) skips rows where that column is NULL.",
+        "SELECT COUNT(calories) AS logged_count FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(calories) AS logged_count FROM workouts",
+      "explanation": "COUNT(calories) only counts rows where calories is not NULL — workouts logged without a fitness tracker don't count here.",
+      "tags": [
+        "count",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "logged_count"
+        ],
+        "rows": [
+          [
+            20
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-03",
+      "prompt": "What is the total number of minutes spent working out across all workouts? Return it in a column called total_minutes.",
+      "difficulty": "easy",
+      "hints": [
+        "There's an aggregate that adds up a numeric column.",
+        "SUM(column) totals the values across all rows.",
+        "SELECT SUM(duration_min) AS total_minutes FROM workouts"
+      ],
+      "referenceSolution": "SELECT SUM(duration_min) AS total_minutes FROM workouts",
+      "explanation": "SUM adds every value in the column across all rows, producing a single total.",
+      "tags": [
+        "aggregate",
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "total_minutes"
+        ],
+        "rows": [
+          [
+            1095
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-04",
+      "prompt": "What is the average workout duration in minutes? Return it in a column called avg_minutes.",
+      "difficulty": "easy",
+      "hints": [
+        "There's an aggregate that computes the mean of a column.",
+        "AVG(column) is SUM divided by the count of non-NULL values.",
+        "SELECT AVG(duration_min) AS avg_minutes FROM workouts"
+      ],
+      "referenceSolution": "SELECT AVG(duration_min) AS avg_minutes FROM workouts",
+      "explanation": "AVG computes the mean of a numeric column. duration_min has no NULLs, so all 24 workouts contribute.",
+      "tags": [
+        "aggregate",
+        "avg"
+      ],
+      "expectedResult": {
+        "columns": [
+          "avg_minutes"
+        ],
+        "rows": [
+          [
+            45.625
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-05",
+      "prompt": "Show the shortest and longest workout durations, in columns called shortest and longest.",
+      "difficulty": "easy",
+      "hints": [
+        "Two aggregates can appear in the same SELECT list.",
+        "MIN gives the smallest value, MAX the largest.",
+        "SELECT MIN(duration_min) AS shortest, MAX(duration_min) AS longest FROM workouts"
+      ],
+      "referenceSolution": "SELECT MIN(duration_min) AS shortest, MAX(duration_min) AS longest FROM workouts",
+      "explanation": "MIN and MAX find the extremes of a column, and multiple aggregates can sit side by side in one query.",
+      "tags": [
+        "aggregate",
+        "min-max"
+      ],
+      "expectedResult": {
+        "columns": [
+          "shortest",
+          "longest"
+        ],
+        "rows": [
+          [
+            20,
+            90
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-06",
+      "prompt": "How many members does the club have? Return the number in a column called member_count.",
+      "difficulty": "easy",
+      "hints": [
+        "Same COUNT(*) pattern, different table.",
+        "Count the rows of the members table.",
+        "SELECT COUNT(*) AS member_count FROM members"
+      ],
+      "referenceSolution": "SELECT COUNT(*) AS member_count FROM members",
+      "explanation": "Counting rows works the same on any table — pick the table in FROM and COUNT(*) it.",
+      "tags": [
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_count"
+        ],
+        "rows": [
+          [
+            11
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-07",
+      "prompt": "What is the highest calories value ever recorded for a single workout? Return it in a column called max_calories.",
+      "difficulty": "easy",
+      "hints": [
+        "You want the largest value in the calories column.",
+        "MAX ignores NULLs automatically.",
+        "SELECT MAX(calories) AS max_calories FROM workouts"
+      ],
+      "referenceSolution": "SELECT MAX(calories) AS max_calories FROM workouts",
+      "explanation": "MAX (like all aggregates except COUNT(*)) simply skips NULL values, so unlogged calories can't win.",
+      "tags": [
+        "aggregate",
+        "min-max"
+      ],
+      "expectedResult": {
+        "columns": [
+          "max_calories"
+        ],
+        "rows": [
+          [
+            800
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-08",
+      "prompt": "How many running workouts have been logged? Return the number in a column called running_count.",
+      "difficulty": "easy",
+      "hints": [
+        "Filter the rows first, then count what's left.",
+        "WHERE runs before the aggregate is computed.",
+        "SELECT COUNT(*) AS running_count FROM workouts WHERE activity = 'running'"
+      ],
+      "referenceSolution": "SELECT COUNT(*) AS running_count FROM workouts WHERE activity = 'running'",
+      "explanation": "WHERE filters rows before aggregation, so COUNT(*) only sees the running workouts.",
+      "tags": [
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "running_count"
+        ],
+        "rows": [
+          [
+            9
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-09",
+      "prompt": "How many different activity types appear in the workouts table? Return the number in a column called activity_count.",
+      "difficulty": "easy",
+      "hints": [
+        "A plain COUNT(activity) would count repeats of the same activity.",
+        "COUNT(DISTINCT column) counts unique values only.",
+        "SELECT COUNT(DISTINCT activity) AS activity_count FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(DISTINCT activity) AS activity_count FROM workouts",
+      "explanation": "COUNT(DISTINCT x) counts each unique value once, no matter how many rows share it.",
+      "tags": [
+        "count",
+        "distinct"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity_count"
+        ],
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-10",
+      "prompt": "What is the total distance covered in cycling workouts? Return it in a column called total_km.",
+      "difficulty": "easy",
+      "hints": [
+        "Combine a WHERE filter with SUM.",
+        "Filter to activity = 'cycling', then sum distance_km.",
+        "SELECT SUM(distance_km) AS total_km FROM workouts WHERE activity = 'cycling'"
+      ],
+      "referenceSolution": "SELECT SUM(distance_km) AS total_km FROM workouts WHERE activity = 'cycling'",
+      "explanation": "Filtering with WHERE and then aggregating is the standard way to total a subset of rows.",
+      "tags": [
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "total_km"
+        ],
+        "rows": [
+          [
+            114
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-11",
+      "prompt": "In a single query, show the total number of workouts in a column called total_workouts and the number of workouts with a recorded calories value in a column called with_calories.",
+      "difficulty": "medium",
+      "hints": [
+        "COUNT(*) and COUNT(column) behave differently with NULLs.",
+        "Put both counts in the same SELECT list, each with its own alias.",
+        "SELECT COUNT(*) AS total_workouts, COUNT(calories) AS with_calories FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(*) AS total_workouts, COUNT(calories) AS with_calories FROM workouts",
+      "explanation": "This is the core COUNT distinction: COUNT(*) counts rows, COUNT(calories) counts non-NULL values — the difference is exactly the workouts missing calorie data.",
+      "tags": [
+        "count",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "total_workouts",
+          "with_calories"
+        ],
+        "rows": [
+          [
+            24,
+            20
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-12",
+      "prompt": "How many workouts have been logged for each activity? Show the activity and the count in a column called workout_count.",
+      "difficulty": "medium",
+      "hints": [
+        "GROUP BY splits the rows into one group per distinct value.",
+        "The aggregate is then computed once per group.",
+        "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity",
+      "explanation": "GROUP BY activity makes one row per activity, and COUNT(*) counts the rows inside each group instead of the whole table.",
+      "tags": [
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "cycling",
+            6
+          ],
+          [
+            "running",
+            9
+          ],
+          [
+            "swimming",
+            4
+          ],
+          [
+            "yoga",
+            5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-13",
+      "prompt": "Show each activity and its average workout duration in a column called avg_minutes, ordered alphabetically by activity.",
+      "difficulty": "medium",
+      "hints": [
+        "Group by activity and apply AVG per group.",
+        "ORDER BY works on grouped results too.",
+        "SELECT activity, AVG(duration_min) AS avg_minutes FROM workouts GROUP BY activity ORDER BY activity ASC"
+      ],
+      "referenceSolution": "SELECT activity, AVG(duration_min) AS avg_minutes FROM workouts GROUP BY activity ORDER BY activity ASC",
+      "explanation": "Aggregates and ORDER BY compose: grouping happens first, then the group rows are sorted like any other result.",
+      "tags": [
+        "group-by",
+        "avg",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_minutes"
+        ],
+        "rows": [
+          [
+            "cycling",
+            56.666666666666664
+          ],
+          [
+            "running",
+            36.666666666666664
+          ],
+          [
+            "swimming",
+            45
+          ],
+          [
+            "yoga",
+            49
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "ag-14",
+      "prompt": "Show each activity and the total calories burned in it, in a column called total_calories.",
+      "difficulty": "medium",
+      "hints": [
+        "Group by activity, then SUM the calories column.",
+        "SUM skips NULLs — workouts without calorie data just don't contribute.",
+        "SELECT activity, SUM(calories) AS total_calories FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, SUM(calories) AS total_calories FROM workouts GROUP BY activity",
+      "explanation": "SUM ignores NULL values, so each activity's total only includes workouts where calories were actually recorded.",
+      "tags": [
+        "group-by",
+        "sum",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "total_calories"
+        ],
+        "rows": [
+          [
+            "cycling",
+            2480
+          ],
+          [
+            "running",
+            2870
+          ],
+          [
+            "swimming",
+            1250
+          ],
+          [
+            "yoga",
+            740
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-15",
+      "prompt": "What is the average calories burned per workout, considering only workouts where calories were recorded? Return it in a column called avg_calories. (Hint: AVG already does the right thing.)",
+      "difficulty": "medium",
+      "hints": [
+        "AVG divides the sum by the count of values it actually saw.",
+        "NULLs are excluded from both the numerator and the denominator.",
+        "SELECT AVG(calories) AS avg_calories FROM workouts"
+      ],
+      "referenceSolution": "SELECT AVG(calories) AS avg_calories FROM workouts",
+      "explanation": "AVG(calories) divides by the number of non-NULL values (20), not the number of rows (24) — treating missing data as missing, not as zero.",
+      "tags": [
+        "avg",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "avg_calories"
+        ],
+        "rows": [
+          [
+            367
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-16",
+      "prompt": "Show each activity and its average duration rounded to 1 decimal place, in a column called avg_minutes.",
+      "difficulty": "medium",
+      "hints": [
+        "Wrap the aggregate in a scalar function.",
+        "ROUND(value, decimals) works on aggregate results too.",
+        "SELECT activity, ROUND(AVG(duration_min), 1) AS avg_minutes FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, ROUND(AVG(duration_min), 1) AS avg_minutes FROM workouts GROUP BY activity",
+      "explanation": "Aggregates return regular values, so you can wrap them in functions like ROUND to control presentation.",
+      "tags": [
+        "group-by",
+        "avg"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_minutes"
+        ],
+        "rows": [
+          [
+            "cycling",
+            56.7
+          ],
+          [
+            "running",
+            36.7
+          ],
+          [
+            "swimming",
+            45
+          ],
+          [
+            "yoga",
+            49
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-17",
+      "prompt": "How many members are on each plan? Show the plan and the count in a column called member_count.",
+      "difficulty": "medium",
+      "hints": [
+        "This time you're grouping the members table.",
+        "Group by the plan column and count rows per group.",
+        "SELECT plan, COUNT(*) AS member_count FROM members GROUP BY plan"
+      ],
+      "referenceSolution": "SELECT plan, COUNT(*) AS member_count FROM members GROUP BY plan",
+      "explanation": "GROUP BY works on any table and any column — one output row per distinct plan value.",
+      "tags": [
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "plan",
+          "member_count"
+        ],
+        "rows": [
+          [
+            "basic",
+            5
+          ],
+          [
+            "elite",
+            3
+          ],
+          [
+            "premium",
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-18",
+      "prompt": "Which activities have at least 5 logged workouts? Show the activity and the count in a column called workout_count.",
+      "difficulty": "medium",
+      "hints": [
+        "You need to filter groups, not rows — WHERE can't see aggregate values.",
+        "HAVING filters after grouping, so it can use COUNT(*).",
+        "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity HAVING COUNT(*) >= 5"
+      ],
+      "referenceSolution": "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity HAVING COUNT(*) >= 5",
+      "explanation": "HAVING is the WHERE of groups: it runs after GROUP BY and can reference aggregates. Swimming, with only 4 workouts, is filtered out.",
+      "tags": [
+        "group-by",
+        "having",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "cycling",
+            6
+          ],
+          [
+            "running",
+            9
+          ],
+          [
+            "yoga",
+            5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-19",
+      "prompt": "Considering only workouts longer than 30 minutes, how many are there per activity? Show the activity and the count in a column called long_count.",
+      "difficulty": "medium",
+      "hints": [
+        "This filter is on individual rows, not on groups.",
+        "WHERE runs before GROUP BY, so short workouts never enter the groups.",
+        "SELECT activity, COUNT(*) AS long_count FROM workouts WHERE duration_min > 30 GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, COUNT(*) AS long_count FROM workouts WHERE duration_min > 30 GROUP BY activity",
+      "explanation": "WHERE filters rows before grouping; HAVING filters groups after. A row-level condition like duration_min > 30 belongs in WHERE.",
+      "tags": [
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "long_count"
+        ],
+        "rows": [
+          [
+            "cycling",
+            5
+          ],
+          [
+            "running",
+            5
+          ],
+          [
+            "swimming",
+            3
+          ],
+          [
+            "yoga",
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-20",
+      "prompt": "For each activity, show the lowest and highest recorded calories in columns called min_calories and max_calories.",
+      "difficulty": "medium",
+      "hints": [
+        "Two aggregates per group, same GROUP BY.",
+        "MIN and MAX both skip NULL calorie values.",
+        "SELECT activity, MIN(calories) AS min_calories, MAX(calories) AS max_calories FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, MIN(calories) AS min_calories, MAX(calories) AS max_calories FROM workouts GROUP BY activity",
+      "explanation": "Any number of aggregates can be computed per group in one pass, and NULLs are skipped by each of them.",
+      "tags": [
+        "group-by",
+        "min-max",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "min_calories",
+          "max_calories"
+        ],
+        "rows": [
+          [
+            "cycling",
+            430,
+            800
+          ],
+          [
+            "running",
+            210,
+            520
+          ],
+          [
+            "swimming",
+            350,
+            500
+          ],
+          [
+            "yoga",
+            60,
+            250
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-21",
+      "prompt": "How many different members have logged at least one workout? Return the number in a column called active_members.",
+      "difficulty": "medium",
+      "hints": [
+        "Some members appear in workouts many times; some not at all.",
+        "Count DISTINCT member_id values in the workouts table.",
+        "SELECT COUNT(DISTINCT member_id) AS active_members FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(DISTINCT member_id) AS active_members FROM workouts",
+      "explanation": "COUNT(DISTINCT member_id) counts each member once no matter how many workouts they logged — 10 of the 11 members are active.",
+      "tags": [
+        "count",
+        "distinct"
+      ],
+      "expectedResult": {
+        "columns": [
+          "active_members"
+        ],
+        "rows": [
+          [
+            10
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-22",
+      "prompt": "Show each member's id and their total workout minutes in a column called total_minutes.",
+      "difficulty": "medium",
+      "hints": [
+        "Group the workouts table by who did the workout.",
+        "SUM duration_min per member_id group.",
+        "SELECT member_id, SUM(duration_min) AS total_minutes FROM workouts GROUP BY member_id"
+      ],
+      "referenceSolution": "SELECT member_id, SUM(duration_min) AS total_minutes FROM workouts GROUP BY member_id",
+      "explanation": "Grouping by a foreign-key column aggregates each member's rows — the classic per-entity rollup.",
+      "tags": [
+        "group-by",
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_id",
+          "total_minutes"
+        ],
+        "rows": [
+          [
+            1,
+            135
+          ],
+          [
+            2,
+            120
+          ],
+          [
+            3,
+            150
+          ],
+          [
+            4,
+            35
+          ],
+          [
+            5,
+            140
+          ],
+          [
+            6,
+            55
+          ],
+          [
+            7,
+            145
+          ],
+          [
+            8,
+            90
+          ],
+          [
+            9,
+            70
+          ],
+          [
+            10,
+            155
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-23",
+      "prompt": "Show each activity and its workout count in a column called workout_count, ordered from most to fewest workouts.",
+      "difficulty": "medium",
+      "hints": [
+        "Same grouping as before, plus a sort.",
+        "You can ORDER BY the alias of an aggregate.",
+        "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity ORDER BY workout_count DESC"
+      ],
+      "referenceSolution": "SELECT activity, COUNT(*) AS workout_count FROM workouts GROUP BY activity ORDER BY workout_count DESC",
+      "explanation": "ORDER BY can sort by an aggregate's alias, ranking groups by their computed value.",
+      "tags": [
+        "group-by",
+        "count",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "running",
+            9
+          ],
+          [
+            "cycling",
+            6
+          ],
+          [
+            "yoga",
+            5
+          ],
+          [
+            "swimming",
+            4
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "ag-24",
+      "prompt": "Show each member's name and how many workouts they've logged, in a column called workout_count. Only include members who have logged at least one workout.",
+      "difficulty": "medium",
+      "hints": [
+        "You need names from members and counts from workouts — that's a JOIN.",
+        "Join on members.id = workouts.member_id, then group by the member.",
+        "SELECT m.name, COUNT(*) AS workout_count FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.id, m.name"
+      ],
+      "referenceSolution": "SELECT m.name, COUNT(*) AS workout_count FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.id, m.name",
+      "explanation": "JOIN first, then GROUP BY: each member's joined rows form one group. The inner join naturally drops members with no workouts.",
+      "tags": [
+        "join",
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "Ava Torres",
+            3
+          ],
+          [
+            "Ben Nguyen",
+            3
+          ],
+          [
+            "Cara Silva",
+            4
+          ],
+          [
+            "Dan Brooks",
+            1
+          ],
+          [
+            "Elena Ruiz",
+            3
+          ],
+          [
+            "Finn Walsh",
+            1
+          ],
+          [
+            "Gita Rao",
+            3
+          ],
+          [
+            "Hugo Klein",
+            1
+          ],
+          [
+            "Iris Chen",
+            2
+          ],
+          [
+            "Jonas Berg",
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-25",
+      "prompt": "Which members have logged more than 100 total minutes of exercise? Show member_id and their total in a column called total_minutes.",
+      "difficulty": "medium",
+      "hints": [
+        "The condition is on a per-group SUM, not on individual rows.",
+        "That means HAVING, not WHERE.",
+        "SELECT member_id, SUM(duration_min) AS total_minutes FROM workouts GROUP BY member_id HAVING SUM(duration_min) > 100"
+      ],
+      "referenceSolution": "SELECT member_id, SUM(duration_min) AS total_minutes FROM workouts GROUP BY member_id HAVING SUM(duration_min) > 100",
+      "explanation": "HAVING filters whole groups by their aggregate — members whose workouts sum to 100 minutes or less are dropped after grouping.",
+      "tags": [
+        "group-by",
+        "having",
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_id",
+          "total_minutes"
+        ],
+        "rows": [
+          [
+            1,
+            135
+          ],
+          [
+            2,
+            120
+          ],
+          [
+            3,
+            150
+          ],
+          [
+            5,
+            140
+          ],
+          [
+            7,
+            145
+          ],
+          [
+            10,
+            155
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-26",
+      "prompt": "Show each activity and its average distance in a column called avg_km. (Yoga workouts have no distance — watch what AVG returns for that group.)",
+      "difficulty": "medium",
+      "hints": [
+        "Group by activity and AVG the distance_km column.",
+        "If every value in a group is NULL, the aggregate has nothing to average.",
+        "SELECT activity, AVG(distance_km) AS avg_km FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, AVG(distance_km) AS avg_km FROM workouts GROUP BY activity",
+      "explanation": "A group whose values are all NULL still appears in the output, but its aggregate is NULL — there was nothing to average.",
+      "tags": [
+        "group-by",
+        "avg",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_km"
+        ],
+        "rows": [
+          [
+            "cycling",
+            19
+          ],
+          [
+            "running",
+            5.800000000000001
+          ],
+          [
+            "swimming",
+            1.425
+          ],
+          [
+            "yoga",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-27",
+      "prompt": "How many workouts has each member logged per activity? Show member_id, activity, and the count in a column called session_count.",
+      "difficulty": "medium",
+      "hints": [
+        "GROUP BY can take more than one column.",
+        "Each distinct (member_id, activity) pair becomes its own group.",
+        "SELECT member_id, activity, COUNT(*) AS session_count FROM workouts GROUP BY member_id, activity"
+      ],
+      "referenceSolution": "SELECT member_id, activity, COUNT(*) AS session_count FROM workouts GROUP BY member_id, activity",
+      "explanation": "Multi-column GROUP BY creates one group per unique combination of the listed columns — finer-grained than grouping by either alone.",
+      "tags": [
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_id",
+          "activity",
+          "session_count"
+        ],
+        "rows": [
+          [
+            1,
+            "running",
+            2
+          ],
+          [
+            1,
+            "yoga",
+            1
+          ],
+          [
+            2,
+            "cycling",
+            2
+          ],
+          [
+            2,
+            "yoga",
+            1
+          ],
+          [
+            3,
+            "running",
+            1
+          ],
+          [
+            3,
+            "swimming",
+            2
+          ],
+          [
+            3,
+            "yoga",
+            1
+          ],
+          [
+            4,
+            "running",
+            1
+          ],
+          [
+            5,
+            "cycling",
+            1
+          ],
+          [
+            5,
+            "running",
+            1
+          ],
+          [
+            5,
+            "yoga",
+            1
+          ],
+          [
+            6,
+            "running",
+            1
+          ],
+          [
+            7,
+            "cycling",
+            1
+          ],
+          [
+            7,
+            "running",
+            1
+          ],
+          [
+            7,
+            "swimming",
+            1
+          ],
+          [
+            8,
+            "yoga",
+            1
+          ],
+          [
+            9,
+            "cycling",
+            1
+          ],
+          [
+            9,
+            "running",
+            1
+          ],
+          [
+            10,
+            "cycling",
+            1
+          ],
+          [
+            10,
+            "running",
+            1
+          ],
+          [
+            10,
+            "swimming",
+            1
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-28",
+      "prompt": "How many workouts are missing a calories value? Compute it as a difference of two counts, in a column called missing_calories.",
+      "difficulty": "hard",
+      "hints": [
+        "COUNT(*) counts all rows; COUNT(calories) counts only non-NULL ones.",
+        "Subtract one aggregate from the other in the SELECT list.",
+        "SELECT COUNT(*) - COUNT(calories) AS missing_calories FROM workouts"
+      ],
+      "referenceSolution": "SELECT COUNT(*) - COUNT(calories) AS missing_calories FROM workouts",
+      "explanation": "Aggregates are just values, so arithmetic between them works — and COUNT(*) minus COUNT(col) is exactly the number of NULLs in that column.",
+      "tags": [
+        "count",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "missing_calories"
+        ],
+        "rows": [
+          [
+            4
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-29",
+      "prompt": "Which activities burn more than 300 calories on average? Show the activity and its average in a column called avg_calories.",
+      "difficulty": "hard",
+      "hints": [
+        "The threshold applies to a per-group average.",
+        "Filter groups with HAVING AVG(...).",
+        "SELECT activity, AVG(calories) AS avg_calories FROM workouts GROUP BY activity HAVING AVG(calories) > 300"
+      ],
+      "referenceSolution": "SELECT activity, AVG(calories) AS avg_calories FROM workouts GROUP BY activity HAVING AVG(calories) > 300",
+      "explanation": "HAVING can use any aggregate, not just COUNT. Yoga's average (148) fails the threshold and its group is dropped.",
+      "tags": [
+        "group-by",
+        "having",
+        "avg"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_calories"
+        ],
+        "rows": [
+          [
+            "cycling",
+            620
+          ],
+          [
+            "running",
+            358.75
+          ],
+          [
+            "swimming",
+            416.6666666666667
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-30",
+      "prompt": "How many total calories have been burned by members of each plan? Show the plan and the total in a column called total_calories.",
+      "difficulty": "hard",
+      "hints": [
+        "plan lives in members, calories lives in workouts — JOIN them.",
+        "After joining, group by the plan column.",
+        "SELECT m.plan, SUM(w.calories) AS total_calories FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.plan"
+      ],
+      "referenceSolution": "SELECT m.plan, SUM(w.calories) AS total_calories FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.plan",
+      "explanation": "Joining lets you group workout data by an attribute of the member — each plan's group contains all workouts of all its members.",
+      "tags": [
+        "join",
+        "group-by",
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "plan",
+          "total_calories"
+        ],
+        "rows": [
+          [
+            "basic",
+            1630
+          ],
+          [
+            "elite",
+            2170
+          ],
+          [
+            "premium",
+            3540
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-31",
+      "prompt": "Show the name and workout count (in a column called workout_count) of members with more than 2 workouts, ordered by workout_count from highest to lowest, then by name alphabetically.",
+      "difficulty": "hard",
+      "hints": [
+        "JOIN, GROUP BY, HAVING and ORDER BY all in one query.",
+        "HAVING COUNT(*) > 2 filters the groups; ORDER BY takes two keys.",
+        "… GROUP BY m.id, m.name HAVING COUNT(*) > 2 ORDER BY workout_count DESC, m.name ASC"
+      ],
+      "referenceSolution": "SELECT m.name, COUNT(*) AS workout_count FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.id, m.name HAVING COUNT(*) > 2 ORDER BY workout_count DESC, m.name ASC",
+      "explanation": "The full pipeline runs in order: JOIN → GROUP BY → HAVING → ORDER BY. The name tiebreaker makes the ordering deterministic when counts are equal.",
+      "tags": [
+        "join",
+        "group-by",
+        "having",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "Cara Silva",
+            4
+          ],
+          [
+            "Ava Torres",
+            3
+          ],
+          [
+            "Ben Nguyen",
+            3
+          ],
+          [
+            "Elena Ruiz",
+            3
+          ],
+          [
+            "Gita Rao",
+            3
+          ],
+          [
+            "Jonas Berg",
+            3
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "ag-32",
+      "prompt": "Which members have tried at least 3 different activities? Show member_id and the number of distinct activities in a column called activity_variety.",
+      "difficulty": "hard",
+      "hints": [
+        "COUNT(DISTINCT ...) works inside a GROUP BY too.",
+        "Filter the groups on that same distinct count with HAVING.",
+        "SELECT member_id, COUNT(DISTINCT activity) AS activity_variety FROM workouts GROUP BY member_id HAVING COUNT(DISTINCT activity) >= 3"
+      ],
+      "referenceSolution": "SELECT member_id, COUNT(DISTINCT activity) AS activity_variety FROM workouts GROUP BY member_id HAVING COUNT(DISTINCT activity) >= 3",
+      "explanation": "COUNT(DISTINCT) per group measures variety, not volume — a member with five running workouts still has a variety of 1.",
+      "tags": [
+        "group-by",
+        "distinct",
+        "having"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_id",
+          "activity_variety"
+        ],
+        "rows": [
+          [
+            3,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            10,
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-33",
+      "prompt": "For activities that track distance, show the activity and its average distance rounded to 2 decimals in a column called avg_km. Exclude rows with no distance BEFORE grouping, so distance-less activities don't appear at all.",
+      "difficulty": "hard",
+      "hints": [
+        "Compare with the earlier avg_km question: this time yoga should vanish entirely.",
+        "A WHERE ... IS NOT NULL filter removes those rows before groups are formed.",
+        "SELECT activity, ROUND(AVG(distance_km), 2) AS avg_km FROM workouts WHERE distance_km IS NOT NULL GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, ROUND(AVG(distance_km), 2) AS avg_km FROM workouts WHERE distance_km IS NOT NULL GROUP BY activity",
+      "explanation": "Filtering NULLs in WHERE removes those rows before grouping, so a group with only NULL distances (yoga) never forms — contrast with letting AVG return NULL for it.",
+      "tags": [
+        "group-by",
+        "avg",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_km"
+        ],
+        "rows": [
+          [
+            "cycling",
+            19
+          ],
+          [
+            "running",
+            5.8
+          ],
+          [
+            "swimming",
+            1.43
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-34",
+      "prompt": "How many workouts were logged per plan per activity? Show plan, activity, and the count in a column called workout_count.",
+      "difficulty": "hard",
+      "hints": [
+        "You need a JOIN to reach plan, and a two-column GROUP BY.",
+        "Group by m.plan and w.activity together.",
+        "SELECT m.plan, w.activity, COUNT(*) AS workout_count FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.plan, w.activity"
+      ],
+      "referenceSolution": "SELECT m.plan, w.activity, COUNT(*) AS workout_count FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.plan, w.activity",
+      "explanation": "Multi-column grouping across a join gives a small cross-tab: one row per (plan, activity) combination that actually occurs.",
+      "tags": [
+        "join",
+        "group-by",
+        "count"
+      ],
+      "expectedResult": {
+        "columns": [
+          "plan",
+          "activity",
+          "workout_count"
+        ],
+        "rows": [
+          [
+            "basic",
+            "cycling",
+            3
+          ],
+          [
+            "basic",
+            "running",
+            3
+          ],
+          [
+            "basic",
+            "yoga",
+            2
+          ],
+          [
+            "elite",
+            "cycling",
+            1
+          ],
+          [
+            "elite",
+            "running",
+            2
+          ],
+          [
+            "elite",
+            "swimming",
+            3
+          ],
+          [
+            "elite",
+            "yoga",
+            1
+          ],
+          [
+            "premium",
+            "cycling",
+            2
+          ],
+          [
+            "premium",
+            "running",
+            4
+          ],
+          [
+            "premium",
+            "swimming",
+            1
+          ],
+          [
+            "premium",
+            "yoga",
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-35",
+      "prompt": "Which single member has burned the most total calories? Show their name and total in a column called total_calories — just the top member.",
+      "difficulty": "hard",
+      "hints": [
+        "Compute each member's calorie total via a JOIN and GROUP BY.",
+        "Rank the groups with ORDER BY ... DESC, then keep only the first with LIMIT.",
+        "… GROUP BY m.id, m.name ORDER BY total_calories DESC LIMIT 1"
+      ],
+      "referenceSolution": "SELECT m.name, SUM(w.calories) AS total_calories FROM members m JOIN workouts w ON m.id = w.member_id GROUP BY m.id, m.name ORDER BY total_calories DESC LIMIT 1",
+      "explanation": "ORDER BY an aggregate plus LIMIT 1 is the standard top-N-groups pattern. NULL totals sort last under DESC in SQLite, so they can't win.",
+      "tags": [
+        "join",
+        "group-by",
+        "sum",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "total_calories"
+        ],
+        "rows": [
+          [
+            "Jonas Berg",
+            1450
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "ag-36",
+      "prompt": "How many members belong to each gym? Show the gym's name and the count in a column called member_count. (Members with no home gym should not appear anywhere in the result.)",
+      "difficulty": "hard",
+      "hints": [
+        "Join gyms to members on the gym_id foreign key.",
+        "An inner join drops members whose gym_id is NULL automatically.",
+        "SELECT g.name, COUNT(*) AS member_count FROM gyms g JOIN members m ON g.id = m.gym_id GROUP BY g.id, g.name"
+      ],
+      "referenceSolution": "SELECT g.name, COUNT(*) AS member_count FROM gyms g JOIN members m ON g.id = m.gym_id GROUP BY g.id, g.name",
+      "explanation": "A NULL foreign key matches nothing, so inner-joined aggregates silently exclude those rows — exactly what this prompt wants, but worth being conscious of.",
+      "tags": [
+        "join",
+        "group-by",
+        "count",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "member_count"
+        ],
+        "rows": [
+          [
+            "Iron Peak",
+            4
+          ],
+          [
+            "Riverside Fitness",
+            3
+          ],
+          [
+            "Summit Club",
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-37",
+      "prompt": "Show each activity and the total time spent on it in HOURS, rounded to 1 decimal, in a column called total_hours.",
+      "difficulty": "hard",
+      "hints": [
+        "SUM the minutes first, then convert.",
+        "Divide by 60.0 (not 60) to keep decimals, then ROUND.",
+        "SELECT activity, ROUND(SUM(duration_min) / 60.0, 1) AS total_hours FROM workouts GROUP BY activity"
+      ],
+      "referenceSolution": "SELECT activity, ROUND(SUM(duration_min) / 60.0, 1) AS total_hours FROM workouts GROUP BY activity",
+      "explanation": "You can build expressions around aggregates. Dividing by 60.0 forces REAL division — integer 60 would truncate the result.",
+      "tags": [
+        "group-by",
+        "sum"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "total_hours"
+        ],
+        "rows": [
+          [
+            "cycling",
+            5.7
+          ],
+          [
+            "running",
+            5.5
+          ],
+          [
+            "swimming",
+            3
+          ],
+          [
+            "yoga",
+            4.1
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "ag-38",
+      "prompt": "For activities with at least 5 workouts, show the activity and its average duration rounded to 1 decimal in a column called avg_minutes, ordered from highest to lowest average.",
+      "difficulty": "hard",
+      "hints": [
+        "The filter uses one aggregate (COUNT), the output and sort use another (AVG).",
+        "HAVING COUNT(*) >= 5, then ORDER BY the rounded average descending.",
+        "SELECT activity, ROUND(AVG(duration_min), 1) AS avg_minutes FROM workouts GROUP BY activity HAVING COUNT(*) >= 5 ORDER BY avg_minutes DESC"
+      ],
+      "referenceSolution": "SELECT activity, ROUND(AVG(duration_min), 1) AS avg_minutes FROM workouts GROUP BY activity HAVING COUNT(*) >= 5 ORDER BY avg_minutes DESC",
+      "explanation": "HAVING and the SELECT list can use different aggregates over the same groups — filter by volume, report and rank by average.",
+      "tags": [
+        "group-by",
+        "having",
+        "avg",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "activity",
+          "avg_minutes"
+        ],
+        "rows": [
+          [
+            "cycling",
+            56.7
+          ],
+          [
+            "yoga",
+            49
+          ],
+          [
+            "running",
+            36.7
+          ]
+        ],
+        "orderMatters": true
+      }
+    }
+  ]
+}

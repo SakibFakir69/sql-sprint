@@ -1,0 +1,3509 @@
+{
+  "id": "window-functions",
+  "title": "Window Functions",
+  "version": 1,
+  "tier": "pro",
+  "schema": {
+    "tables": [
+      {
+        "name": "reps",
+        "createSql": "CREATE TABLE reps (id INTEGER PRIMARY KEY, name TEXT NOT NULL, region TEXT NOT NULL, quota REAL)",
+        "seedSql": [
+          "INSERT INTO reps VALUES (1, 'Ava Torres', 'North', 70000)",
+          "INSERT INTO reps VALUES (2, 'Ben Ochoa', 'North', 60000)",
+          "INSERT INTO reps VALUES (3, 'Cara Singh', 'North', 55000)",
+          "INSERT INTO reps VALUES (4, 'Dan Reyes', 'South', 65000)",
+          "INSERT INTO reps VALUES (5, 'Elif Aydin', 'South', 52000)",
+          "INSERT INTO reps VALUES (6, 'Finn Walsh', 'West', NULL)"
+        ]
+      },
+      {
+        "name": "monthly_sales",
+        "createSql": "CREATE TABLE monthly_sales (id INTEGER PRIMARY KEY, rep_id INTEGER NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL, deals INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO monthly_sales VALUES (1, 1, '2024-01', 9000, 12)",
+          "INSERT INTO monthly_sales VALUES (2, 1, '2024-02', 12000, 15)",
+          "INSERT INTO monthly_sales VALUES (3, 1, '2024-03', 11000, 13)",
+          "INSERT INTO monthly_sales VALUES (4, 1, '2024-04', 12000, 14)",
+          "INSERT INTO monthly_sales VALUES (5, 1, '2024-05', 15000, 18)",
+          "INSERT INTO monthly_sales VALUES (6, 1, '2024-06', 14000, 16)",
+          "INSERT INTO monthly_sales VALUES (7, 2, '2024-01', 7000, 9)",
+          "INSERT INTO monthly_sales VALUES (8, 2, '2024-02', 8000, 10)",
+          "INSERT INTO monthly_sales VALUES (9, 2, '2024-03', 8000, 11)",
+          "INSERT INTO monthly_sales VALUES (10, 2, '2024-04', 10500, 12)",
+          "INSERT INTO monthly_sales VALUES (11, 2, '2024-05', 9500, 10)",
+          "INSERT INTO monthly_sales VALUES (12, 2, '2024-06', 12000, 13)",
+          "INSERT INTO monthly_sales VALUES (13, 3, '2024-02', 6000, 7)",
+          "INSERT INTO monthly_sales VALUES (14, 3, '2024-03', 9000, 10)",
+          "INSERT INTO monthly_sales VALUES (15, 3, '2024-04', 10500, 11)",
+          "INSERT INTO monthly_sales VALUES (16, 3, '2024-05', 13000, 14)",
+          "INSERT INTO monthly_sales VALUES (17, 3, '2024-06', 12500, 13)",
+          "INSERT INTO monthly_sales VALUES (18, 4, '2024-01', 11000, 11)",
+          "INSERT INTO monthly_sales VALUES (19, 4, '2024-02', 9500, 10)",
+          "INSERT INTO monthly_sales VALUES (20, 4, '2024-03', 12000, 12)",
+          "INSERT INTO monthly_sales VALUES (21, 4, '2024-04', 8000, 8)",
+          "INSERT INTO monthly_sales VALUES (22, 4, '2024-05', 12000, 13)",
+          "INSERT INTO monthly_sales VALUES (23, 4, '2024-06', 16000, 17)",
+          "INSERT INTO monthly_sales VALUES (24, 5, '2024-01', 5000, 6)",
+          "INSERT INTO monthly_sales VALUES (25, 5, '2024-02', 7500, 8)",
+          "INSERT INTO monthly_sales VALUES (26, 5, '2024-03', 7500, 9)",
+          "INSERT INTO monthly_sales VALUES (27, 5, '2024-04', 9000, 10)",
+          "INSERT INTO monthly_sales VALUES (28, 5, '2024-05', 11000, 12)",
+          "INSERT INTO monthly_sales VALUES (29, 5, '2024-06', 10000, 11)",
+          "INSERT INTO monthly_sales VALUES (30, 6, '2024-03', 10000, 9)",
+          "INSERT INTO monthly_sales VALUES (31, 6, '2024-04', 10000, 10)",
+          "INSERT INTO monthly_sales VALUES (32, 6, '2024-05', 14000, 15)",
+          "INSERT INTO monthly_sales VALUES (33, 6, '2024-06', 13000, 12)"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "wf-01",
+      "prompt": "For sales rep 1 only, show month and amount plus a column rn that numbers the rows 1, 2, 3, … in month order (earliest month = 1). Order the result by month.",
+      "difficulty": "easy",
+      "hints": [
+        "ROW_NUMBER() hands out consecutive integers according to an ordering you write inside OVER().",
+        "Use ROW_NUMBER() OVER (ORDER BY month) and filter to rep_id = 1 with WHERE.",
+        "SELECT month, amount, ROW_NUMBER() OVER (ORDER BY month) AS rn FROM monthly_sales WHERE rep_id = 1 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, ROW_NUMBER() OVER (ORDER BY month) AS rn FROM monthly_sales WHERE rep_id = 1 ORDER BY month",
+      "explanation": "ROW_NUMBER() assigns 1, 2, 3, … following the ORDER BY inside OVER() — a numbering that exists only in the result, never in the table. The ORDER BY inside OVER() and the top-level ORDER BY are separate clauses doing separate jobs.",
+      "tags": [
+        "window",
+        "row-number"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "rn"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            9000,
+            1
+          ],
+          [
+            "2024-02",
+            12000,
+            2
+          ],
+          [
+            "2024-03",
+            11000,
+            3
+          ],
+          [
+            "2024-04",
+            12000,
+            4
+          ],
+          [
+            "2024-05",
+            15000,
+            5
+          ],
+          [
+            "2024-06",
+            14000,
+            6
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-02",
+      "prompt": "For June 2024 (month = '2024-06'), show rep_id, amount, and rn — a ROW_NUMBER giving 1 to the highest amount. Order the result from highest amount to lowest.",
+      "difficulty": "easy",
+      "hints": [
+        "The window's ORDER BY can be descending, so the biggest value gets number 1.",
+        "ROW_NUMBER() OVER (ORDER BY amount DESC), with a WHERE on month.",
+        "SELECT rep_id, amount, ROW_NUMBER() OVER (ORDER BY amount DESC) AS rn FROM monthly_sales WHERE month = '2024-06' ORDER BY amount DESC"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, ROW_NUMBER() OVER (ORDER BY amount DESC) AS rn FROM monthly_sales WHERE month = '2024-06' ORDER BY amount DESC",
+      "explanation": "WHERE filters first, then the window function numbers only the surviving rows — so rn 1 is June's best seller, not the table's.",
+      "tags": [
+        "window",
+        "row-number"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "rn"
+        ],
+        "rows": [
+          [
+            4,
+            16000,
+            1
+          ],
+          [
+            1,
+            14000,
+            2
+          ],
+          [
+            6,
+            13000,
+            3
+          ],
+          [
+            3,
+            12500,
+            4
+          ],
+          [
+            2,
+            12000,
+            5
+          ],
+          [
+            5,
+            10000,
+            6
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-03",
+      "prompt": "For every row of monthly_sales, show rep_id, month, amount, and rep_total — that rep's total amount across all of their months. Every monthly row must remain in the output (do not collapse rows).",
+      "difficulty": "easy",
+      "hints": [
+        "A window aggregate computes a total WITHOUT collapsing rows, unlike GROUP BY.",
+        "SUM(amount) OVER (PARTITION BY rep_id) repeats each rep's total on every one of their rows.",
+        "SELECT rep_id, month, amount, SUM(amount) OVER (PARTITION BY rep_id) AS rep_total FROM monthly_sales"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, SUM(amount) OVER (PARTITION BY rep_id) AS rep_total FROM monthly_sales",
+      "explanation": "PARTITION BY splits the rows into per-rep groups and SUM runs within each group — but every row stays, each carrying its group's total. That's the key difference from GROUP BY, which collapses each group to one row.",
+      "tags": [
+        "window",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "rep_total"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            73000
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            73000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            73000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            73000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            73000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            73000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            55000
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            55000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            55000
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            55000
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            55000
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            55000
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            51000
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            51000
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            51000
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            51000
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            51000
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            68500
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            68500
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            68500
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            68500
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            68500
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            68500
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            50000
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            50000
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            50000
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            50000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            50000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            50000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            47000
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            47000
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            47000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            47000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "wf-04",
+      "prompt": "For each row of monthly_sales, show rep_id, month, and months_reported — how many monthly rows that rep has in total.",
+      "difficulty": "easy",
+      "hints": [
+        "Counting within a group without collapsing rows is a window aggregate again.",
+        "COUNT(*) OVER (PARTITION BY rep_id) counts each rep's rows.",
+        "SELECT rep_id, month, COUNT(*) OVER (PARTITION BY rep_id) AS months_reported FROM monthly_sales"
+      ],
+      "referenceSolution": "SELECT rep_id, month, COUNT(*) OVER (PARTITION BY rep_id) AS months_reported FROM monthly_sales",
+      "explanation": "Any aggregate (COUNT, SUM, AVG, MIN, MAX) becomes a window function when you add OVER. Here the reps have unequal history — some started later — so the counts differ per partition.",
+      "tags": [
+        "window",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "months_reported"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            6
+          ],
+          [
+            1,
+            "2024-02",
+            6
+          ],
+          [
+            1,
+            "2024-03",
+            6
+          ],
+          [
+            1,
+            "2024-04",
+            6
+          ],
+          [
+            1,
+            "2024-05",
+            6
+          ],
+          [
+            1,
+            "2024-06",
+            6
+          ],
+          [
+            2,
+            "2024-01",
+            6
+          ],
+          [
+            2,
+            "2024-02",
+            6
+          ],
+          [
+            2,
+            "2024-03",
+            6
+          ],
+          [
+            2,
+            "2024-04",
+            6
+          ],
+          [
+            2,
+            "2024-05",
+            6
+          ],
+          [
+            2,
+            "2024-06",
+            6
+          ],
+          [
+            3,
+            "2024-02",
+            5
+          ],
+          [
+            3,
+            "2024-03",
+            5
+          ],
+          [
+            3,
+            "2024-04",
+            5
+          ],
+          [
+            3,
+            "2024-05",
+            5
+          ],
+          [
+            3,
+            "2024-06",
+            5
+          ],
+          [
+            4,
+            "2024-01",
+            6
+          ],
+          [
+            4,
+            "2024-02",
+            6
+          ],
+          [
+            4,
+            "2024-03",
+            6
+          ],
+          [
+            4,
+            "2024-04",
+            6
+          ],
+          [
+            4,
+            "2024-05",
+            6
+          ],
+          [
+            4,
+            "2024-06",
+            6
+          ],
+          [
+            5,
+            "2024-01",
+            6
+          ],
+          [
+            5,
+            "2024-02",
+            6
+          ],
+          [
+            5,
+            "2024-03",
+            6
+          ],
+          [
+            5,
+            "2024-04",
+            6
+          ],
+          [
+            5,
+            "2024-05",
+            6
+          ],
+          [
+            5,
+            "2024-06",
+            6
+          ],
+          [
+            6,
+            "2024-03",
+            4
+          ],
+          [
+            6,
+            "2024-04",
+            4
+          ],
+          [
+            6,
+            "2024-05",
+            4
+          ],
+          [
+            6,
+            "2024-06",
+            4
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "wf-05",
+      "prompt": "Rank the April 2024 (month = '2024-04') rows by amount, highest first, using RANK(): show rep_id, amount, and sales_rank. Order the result by sales_rank, then rep_id to break ties.",
+      "difficulty": "medium",
+      "hints": [
+        "RANK() gives tied rows the same rank, then SKIPS ranks after a tie (1, 2, 2, 4 …).",
+        "RANK() OVER (ORDER BY amount DESC), filtered to April with WHERE.",
+        "SELECT rep_id, amount, RANK() OVER (ORDER BY amount DESC) AS sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY sales_rank, rep_id"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, RANK() OVER (ORDER BY amount DESC) AS sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY sales_rank, rep_id",
+      "explanation": "Two reps tie at 10500, so both get rank 2 — and the next rep gets rank 4, not 3. RANK leaves gaps after ties, like Olympic medal standings.",
+      "tags": [
+        "window",
+        "rank"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "sales_rank"
+        ],
+        "rows": [
+          [
+            1,
+            12000,
+            1
+          ],
+          [
+            2,
+            10500,
+            2
+          ],
+          [
+            3,
+            10500,
+            2
+          ],
+          [
+            6,
+            10000,
+            4
+          ],
+          [
+            5,
+            9000,
+            5
+          ],
+          [
+            4,
+            8000,
+            6
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-06",
+      "prompt": "Same April 2024 ranking, but with DENSE_RANK(): show rep_id, amount, and dense_sales_rank. Order the result by dense_sales_rank, then rep_id.",
+      "difficulty": "medium",
+      "hints": [
+        "DENSE_RANK() also gives tied rows the same rank, but does NOT skip ranks afterwards (1, 2, 2, 3 …).",
+        "DENSE_RANK() OVER (ORDER BY amount DESC) on the April rows.",
+        "SELECT rep_id, amount, DENSE_RANK() OVER (ORDER BY amount DESC) AS dense_sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY dense_sales_rank, rep_id"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, DENSE_RANK() OVER (ORDER BY amount DESC) AS dense_sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY dense_sales_rank, rep_id",
+      "explanation": "After the 10500 tie, DENSE_RANK continues with 3 where RANK jumped to 4 — dense means no gaps. Use DENSE_RANK when you want 'how many distinct levels above me', RANK when you want 'how many rows above me, plus one'.",
+      "tags": [
+        "window",
+        "dense-rank"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "dense_sales_rank"
+        ],
+        "rows": [
+          [
+            1,
+            12000,
+            1
+          ],
+          [
+            2,
+            10500,
+            2
+          ],
+          [
+            3,
+            10500,
+            2
+          ],
+          [
+            6,
+            10000,
+            3
+          ],
+          [
+            5,
+            9000,
+            4
+          ],
+          [
+            4,
+            8000,
+            5
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-07",
+      "prompt": "Show both rankings side by side for April 2024: rep_id, amount, sales_rank (RANK by amount, highest first) and dense_sales_rank (DENSE_RANK, same ordering). Order the result by sales_rank, then rep_id.",
+      "difficulty": "medium",
+      "hints": [
+        "A query can contain several window functions — each gets its own OVER().",
+        "Both use OVER (ORDER BY amount DESC); only the function name differs.",
+        "SELECT rep_id, amount, RANK() OVER (ORDER BY amount DESC) AS sales_rank, DENSE_RANK() OVER (ORDER BY amount DESC) AS dense_sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY sales_rank, rep_id"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, RANK() OVER (ORDER BY amount DESC) AS sales_rank, DENSE_RANK() OVER (ORDER BY amount DESC) AS dense_sales_rank FROM monthly_sales WHERE month = '2024-04' ORDER BY sales_rank, rep_id",
+      "explanation": "The two columns agree until the first tie, then diverge: every row below the 10500 tie has sales_rank one higher than dense_sales_rank. Putting them side by side is the quickest way to internalize the difference.",
+      "tags": [
+        "window",
+        "rank",
+        "dense-rank"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "sales_rank",
+          "dense_sales_rank"
+        ],
+        "rows": [
+          [
+            1,
+            12000,
+            1,
+            1
+          ],
+          [
+            2,
+            10500,
+            2,
+            2
+          ],
+          [
+            3,
+            10500,
+            2,
+            2
+          ],
+          [
+            6,
+            10000,
+            4,
+            3
+          ],
+          [
+            5,
+            9000,
+            5,
+            4
+          ],
+          [
+            4,
+            8000,
+            6,
+            5
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-08",
+      "prompt": "Split the June 2024 rows into 4 groups by amount (highest amounts in group 1) using NTILE: show rep_id, amount, and quartile. Order the result by amount descending.",
+      "difficulty": "medium",
+      "hints": [
+        "NTILE(n) deals the ordered rows into n buckets, numbered 1..n.",
+        "NTILE(4) OVER (ORDER BY amount DESC) on the June rows.",
+        "SELECT rep_id, amount, NTILE(4) OVER (ORDER BY amount DESC) AS quartile FROM monthly_sales WHERE month = '2024-06' ORDER BY amount DESC"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, NTILE(4) OVER (ORDER BY amount DESC) AS quartile FROM monthly_sales WHERE month = '2024-06' ORDER BY amount DESC",
+      "explanation": "Six rows don't divide evenly by 4, so NTILE makes the earlier buckets bigger: sizes 2, 2, 1, 1. The extra rows always go to the lowest-numbered groups.",
+      "tags": [
+        "window",
+        "ntile"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "quartile"
+        ],
+        "rows": [
+          [
+            4,
+            16000,
+            1
+          ],
+          [
+            1,
+            14000,
+            1
+          ],
+          [
+            6,
+            13000,
+            2
+          ],
+          [
+            3,
+            12500,
+            2
+          ],
+          [
+            2,
+            12000,
+            3
+          ],
+          [
+            5,
+            10000,
+            4
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-09",
+      "prompt": "For rep 1, show month, amount, and prev_amount — the previous month's amount (NULL for the first month, where there is no previous row). Order the result by month.",
+      "difficulty": "medium",
+      "hints": [
+        "LAG() reaches back to an earlier row in the window's ordering.",
+        "LAG(amount) OVER (ORDER BY month) returns the prior row's amount, or NULL at the start.",
+        "SELECT month, amount, LAG(amount) OVER (ORDER BY month) AS prev_amount FROM monthly_sales WHERE rep_id = 1 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, LAG(amount) OVER (ORDER BY month) AS prev_amount FROM monthly_sales WHERE rep_id = 1 ORDER BY month",
+      "explanation": "LAG lets a row see its predecessor without a self-join. The first row has no predecessor, so LAG returns NULL there by default.",
+      "tags": [
+        "window",
+        "lag-lead"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "prev_amount"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            9000,
+            null
+          ],
+          [
+            "2024-02",
+            12000,
+            9000
+          ],
+          [
+            "2024-03",
+            11000,
+            12000
+          ],
+          [
+            "2024-04",
+            12000,
+            11000
+          ],
+          [
+            "2024-05",
+            15000,
+            12000
+          ],
+          [
+            "2024-06",
+            14000,
+            15000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-10",
+      "prompt": "For rep 4, show month, amount, and prev_amount — the previous month's amount, but showing 0 instead of NULL for the first month. Use LAG's default-value argument. Order the result by month.",
+      "difficulty": "medium",
+      "hints": [
+        "LAG takes up to three arguments: the expression, how many rows back, and a default.",
+        "LAG(amount, 1, 0) returns 0 when there is no previous row.",
+        "SELECT month, amount, LAG(amount, 1, 0) OVER (ORDER BY month) AS prev_amount FROM monthly_sales WHERE rep_id = 4 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, LAG(amount, 1, 0) OVER (ORDER BY month) AS prev_amount FROM monthly_sales WHERE rep_id = 4 ORDER BY month",
+      "explanation": "The third argument replaces the NULL you'd otherwise get at the partition edge. Handy when the result feeds arithmetic, where NULL would poison the calculation.",
+      "tags": [
+        "window",
+        "lag-lead"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "prev_amount"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            11000,
+            0
+          ],
+          [
+            "2024-02",
+            9500,
+            11000
+          ],
+          [
+            "2024-03",
+            12000,
+            9500
+          ],
+          [
+            "2024-04",
+            8000,
+            12000
+          ],
+          [
+            "2024-05",
+            12000,
+            8000
+          ],
+          [
+            "2024-06",
+            16000,
+            12000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-11",
+      "prompt": "For rep 2, show month, amount, and next_amount — the FOLLOWING month's amount (NULL for the last month). Order the result by month.",
+      "difficulty": "medium",
+      "hints": [
+        "LEAD() is LAG's mirror image: it looks forward instead of backward.",
+        "LEAD(amount) OVER (ORDER BY month) returns the next row's amount.",
+        "SELECT month, amount, LEAD(amount) OVER (ORDER BY month) AS next_amount FROM monthly_sales WHERE rep_id = 2 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, LEAD(amount) OVER (ORDER BY month) AS next_amount FROM monthly_sales WHERE rep_id = 2 ORDER BY month",
+      "explanation": "LEAD peeks at the row after the current one in the window's order; the last row has nothing ahead, so it gets NULL. LAG and LEAD together cover both directions.",
+      "tags": [
+        "window",
+        "lag-lead"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "next_amount"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            7000,
+            8000
+          ],
+          [
+            "2024-02",
+            8000,
+            8000
+          ],
+          [
+            "2024-03",
+            8000,
+            10500
+          ],
+          [
+            "2024-04",
+            10500,
+            9500
+          ],
+          [
+            "2024-05",
+            9500,
+            12000
+          ],
+          [
+            "2024-06",
+            12000,
+            null
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-12",
+      "prompt": "For ALL reps, compute the month-over-month change: show rep_id, month, amount, and mom_change — the amount minus the same rep's previous month (NULL for each rep's first month). Order the result by rep_id, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "You need LAG restricted to each rep's own rows — otherwise rep 2's first month would 'see' rep 1's last month.",
+        "Add PARTITION BY rep_id inside OVER, before the ORDER BY month.",
+        "SELECT rep_id, month, amount, amount - LAG(amount) OVER (PARTITION BY rep_id ORDER BY month) AS mom_change FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, amount - LAG(amount) OVER (PARTITION BY rep_id ORDER BY month) AS mom_change FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "PARTITION BY restarts the window at every rep, so LAG never crosses from one rep into another — each rep's first month is NULL again. This partition-plus-order combination is the standard shape for per-group time series.",
+      "tags": [
+        "window",
+        "lag-lead",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "mom_change"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            null
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            3000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            -1000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            1000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            3000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            -1000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            null
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            1000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            0
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            2500
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            -1000
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            2500
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            null
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            3000
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            1500
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            2500
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            -500
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            null
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            -1500
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            2500
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            -4000
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            4000
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            4000
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            null
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            2500
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            0
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            1500
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            2000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            -1000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            null
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            0
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            4000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            -1000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-13",
+      "prompt": "For rep 1, show month, amount, and running_total — the cumulative sum of amount from the first month through the current one. Order the result by month.",
+      "difficulty": "medium",
+      "hints": [
+        "SUM becomes cumulative when the window has an ORDER BY: each row sums everything up to itself.",
+        "SUM(amount) OVER (ORDER BY month) gives the running total.",
+        "SELECT month, amount, SUM(amount) OVER (ORDER BY month) AS running_total FROM monthly_sales WHERE rep_id = 1 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, SUM(amount) OVER (ORDER BY month) AS running_total FROM monthly_sales WHERE rep_id = 1 ORDER BY month",
+      "explanation": "An ORDER BY inside OVER changes SUM from 'total of the whole window' to 'total so far' — the frame implicitly ends at the current row. The last row's running_total equals the rep's grand total.",
+      "tags": [
+        "window",
+        "running-total"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "running_total"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            9000,
+            9000
+          ],
+          [
+            "2024-02",
+            12000,
+            21000
+          ],
+          [
+            "2024-03",
+            11000,
+            32000
+          ],
+          [
+            "2024-04",
+            12000,
+            44000
+          ],
+          [
+            "2024-05",
+            15000,
+            59000
+          ],
+          [
+            "2024-06",
+            14000,
+            73000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-14",
+      "prompt": "For ALL reps, show rep_id, month, amount, and running_total — each rep's own cumulative amount over their months. Order the result by rep_id, then month.",
+      "difficulty": "medium",
+      "hints": [
+        "Combine the running-total trick with a per-rep restart.",
+        "SUM(amount) OVER (PARTITION BY rep_id ORDER BY month).",
+        "SELECT rep_id, month, amount, SUM(amount) OVER (PARTITION BY rep_id ORDER BY month) AS running_total FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, SUM(amount) OVER (PARTITION BY rep_id ORDER BY month) AS running_total FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "PARTITION BY resets the accumulator at each rep boundary, so every rep's running total starts from their own first month. Reps who started later simply have shorter series.",
+      "tags": [
+        "window",
+        "running-total",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "running_total"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            9000
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            21000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            32000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            44000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            59000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            73000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            7000
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            15000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            23000
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            33500
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            43000
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            55000
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            6000
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            15000
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            25500
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            38500
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            51000
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            11000
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            20500
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            32500
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            40500
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            52500
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            68500
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            5000
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            12500
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            20000
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            29000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            40000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            50000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            20000
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            34000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            47000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-15",
+      "prompt": "For rep 4, compute a 3-month moving average: show month, amount, and moving_avg_3m — the average of the current month and the two months before it (fewer at the start, when 2 preceding rows don't exist yet). Order the result by month.",
+      "difficulty": "hard",
+      "hints": [
+        "A frame clause limits the window to a sliding range of rows around the current one.",
+        "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW after the ORDER BY inside OVER.",
+        "SELECT month, amount, AVG(amount) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_3m FROM monthly_sales WHERE rep_id = 4 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, AVG(amount) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_3m FROM monthly_sales WHERE rep_id = 4 ORDER BY month",
+      "explanation": "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW slides a 3-row frame down the ordered rows; AVG only sees what's inside the frame. Early rows have smaller frames (1 then 2 rows), so their average covers fewer months — no NULLs, just a shorter window.",
+      "tags": [
+        "window",
+        "frame"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "moving_avg_3m"
+        ],
+        "rows": [
+          [
+            "2024-01",
+            11000,
+            11000
+          ],
+          [
+            "2024-02",
+            9500,
+            10250
+          ],
+          [
+            "2024-03",
+            12000,
+            10833.333333333334
+          ],
+          [
+            "2024-04",
+            8000,
+            9833.333333333334
+          ],
+          [
+            "2024-05",
+            12000,
+            10666.666666666666
+          ],
+          [
+            "2024-06",
+            16000,
+            12000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-16",
+      "prompt": "Compute the same 3-month moving average for ALL reps, restarting at each rep: show rep_id, month, amount, and moving_avg_3m. Order the result by rep_id, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "The frame must not slide across a rep boundary — partition first.",
+        "PARTITION BY rep_id ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW.",
+        "SELECT rep_id, month, amount, AVG(amount) OVER (PARTITION BY rep_id ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_3m FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, AVG(amount) OVER (PARTITION BY rep_id ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg_3m FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "Frames operate inside partitions: at each new rep the frame is empty again, so their first month's 'moving average' is just that month. Without PARTITION BY, rep 2's early averages would silently blend in rep 1's amounts.",
+      "tags": [
+        "window",
+        "frame",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "moving_avg_3m"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            9000
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            10500
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            10666.666666666666
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            11666.666666666666
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            12666.666666666666
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            13666.666666666666
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            7000
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            7500
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            7666.666666666667
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            8833.333333333334
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            9333.333333333334
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            10666.666666666666
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            6000
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            7500
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            8500
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            10833.333333333334
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            12000
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            11000
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            10250
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            10833.333333333334
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            9833.333333333334
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            10666.666666666666
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            12000
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            5000
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            6250
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            6666.666666666667
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            8000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            9166.666666666666
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            11333.333333333334
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            12333.333333333334
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-17",
+      "prompt": "For rep 6, write the running total with an EXPLICIT frame clause: show month, amount, and running_total using ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. Order the result by month.",
+      "difficulty": "medium",
+      "hints": [
+        "UNBOUNDED PRECEDING means 'from the first row of the partition'.",
+        "SUM(amount) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW).",
+        "SELECT month, amount, SUM(amount) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM monthly_sales WHERE rep_id = 6 ORDER BY month"
+      ],
+      "referenceSolution": "SELECT month, amount, SUM(amount) OVER (ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM monthly_sales WHERE rep_id = 6 ORDER BY month",
+      "explanation": "This is what an ordered window uses implicitly (with RANGE instead of ROWS): everything from the start through the current row. Writing the frame out makes the 'running' behavior explicit instead of magic.",
+      "tags": [
+        "window",
+        "frame",
+        "running-total"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "amount",
+          "running_total"
+        ],
+        "rows": [
+          [
+            "2024-03",
+            10000,
+            10000
+          ],
+          [
+            "2024-04",
+            10000,
+            20000
+          ],
+          [
+            "2024-05",
+            14000,
+            34000
+          ],
+          [
+            "2024-06",
+            13000,
+            47000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-18",
+      "prompt": "For every row, show rep_id, month, amount, and first_month_amount — the amount from that rep's FIRST month. Order the result by rep_id, then month.",
+      "difficulty": "medium",
+      "hints": [
+        "FIRST_VALUE() returns the first value of the window in its ordering.",
+        "FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month).",
+        "SELECT rep_id, month, amount, FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month) AS first_month_amount FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month) AS first_month_amount FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "FIRST_VALUE works fine with the default frame because the frame always starts at UNBOUNDED PRECEDING — the partition's first row is always inside it. Its sibling LAST_VALUE is not so lucky, as the next question shows.",
+      "tags": [
+        "window",
+        "first-last-value",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "first_month_amount"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            9000
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            9000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            9000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            9000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            9000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            9000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            7000
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            7000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            7000
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            7000
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            7000
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            7000
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            6000
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            6000
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            6000
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            6000
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            6000
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            11000
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            11000
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            11000
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            11000
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            11000
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            11000
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            5000
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            5000
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            5000
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            5000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            5000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            5000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            10000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            10000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-19",
+      "prompt": "For every row, show rep_id, month, amount, and final_month_amount — the amount from that rep's LAST month. Careful: LAST_VALUE with the default frame returns the current row, not the partition's last — you must extend the frame. Order the result by rep_id, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "The default frame ends AT THE CURRENT ROW, so LAST_VALUE sees no further than the row itself.",
+        "Extend the frame with ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING.",
+        "SELECT rep_id, month, amount, LAST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS final_month_amount FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, LAST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS final_month_amount FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "This is the classic LAST_VALUE trap: an ordered window's default frame stops at the current row, so LAST_VALUE just echoes each row's own amount. Widening the frame to UNBOUNDED FOLLOWING lets it reach the true end of the partition.",
+      "tags": [
+        "window",
+        "first-last-value",
+        "frame",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "final_month_amount"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            14000
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            14000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            14000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            14000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            14000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            14000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            12000
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            12000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            12000
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            12000
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            12000
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            12000
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            12500
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            12500
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            12500
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            12500
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            12500
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            16000
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            16000
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            16000
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            16000
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            16000
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            16000
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            10000
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            10000
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            10000
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            10000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            10000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            10000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            13000
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            13000
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            13000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            13000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-20",
+      "prompt": "For every row, show rep_id, month, amount, and growth_since_start — the amount minus that rep's first-month amount (0 for each rep's first month). Order the result by rep_id, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "Combine plain column arithmetic with FIRST_VALUE.",
+        "amount - FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month).",
+        "SELECT rep_id, month, amount, amount - FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month) AS growth_since_start FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, amount - FIRST_VALUE(amount) OVER (PARTITION BY rep_id ORDER BY month) AS growth_since_start FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "A window function is just an expression — you can subtract it, divide by it, or wrap it in arithmetic like any column. Here every row measures itself against its partition's baseline.",
+      "tags": [
+        "window",
+        "first-last-value",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "growth_since_start"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            0
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            3000
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            2000
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            3000
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            6000
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            5000
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            0
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            1000
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            1000
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            3500
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            2500
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            5000
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            0
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            3000
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            4500
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            7000
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            6500
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            0
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            -1500
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            1000
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            -3000
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            1000
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            5000
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            0
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            2500
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            2500
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            4000
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            6000
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            5000
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            0
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            0
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            4000
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            3000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-21",
+      "prompt": "For June 2024, show rep_id, amount, and pct_of_total — each rep's amount as a percentage of June's grand total (amount * 100.0 divided by the total).",
+      "difficulty": "medium",
+      "hints": [
+        "OVER () with nothing inside makes the window the ENTIRE result set.",
+        "Divide amount * 100.0 by SUM(amount) OVER ().",
+        "SELECT rep_id, amount, amount * 100.0 / SUM(amount) OVER () AS pct_of_total FROM monthly_sales WHERE month = '2024-06'"
+      ],
+      "referenceSolution": "SELECT rep_id, amount, amount * 100.0 / SUM(amount) OVER () AS pct_of_total FROM monthly_sales WHERE month = '2024-06'",
+      "explanation": "An empty OVER () spans every row that survived the WHERE, so the denominator is June's total — each row divides itself by a number computed across all rows. Doing this without windows would need a subquery.",
+      "tags": [
+        "window",
+        "percent-of-total"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "amount",
+          "pct_of_total"
+        ],
+        "rows": [
+          [
+            1,
+            14000,
+            18.06451612903226
+          ],
+          [
+            2,
+            12000,
+            15.483870967741936
+          ],
+          [
+            3,
+            12500,
+            16.129032258064516
+          ],
+          [
+            4,
+            16000,
+            20.64516129032258
+          ],
+          [
+            5,
+            10000,
+            12.903225806451612
+          ],
+          [
+            6,
+            13000,
+            16.774193548387096
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "wf-22",
+      "prompt": "For every row, show rep_id, month, amount, and share_of_rep_total — the amount divided by that rep's total across all their months (a fraction between 0 and 1).",
+      "difficulty": "medium",
+      "hints": [
+        "The denominator is a per-rep total: a partitioned window SUM.",
+        "amount / SUM(amount) OVER (PARTITION BY rep_id).",
+        "SELECT rep_id, month, amount, amount / SUM(amount) OVER (PARTITION BY rep_id) AS share_of_rep_total FROM monthly_sales"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, amount / SUM(amount) OVER (PARTITION BY rep_id) AS share_of_rep_total FROM monthly_sales",
+      "explanation": "Each row divides by its own partition's total, so the shares within one rep sum to 1. Note there's no ORDER BY in the window — we want the whole partition's total, not a running one.",
+      "tags": [
+        "window",
+        "percent-of-total",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "share_of_rep_total"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            0.1232876712328767
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            0.1643835616438356
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            0.1506849315068493
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            0.1643835616438356
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            0.2054794520547945
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            0.1917808219178082
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            0.12727272727272726
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            0.14545454545454545
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            0.14545454545454545
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            0.19090909090909092
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            0.17272727272727273
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            0.21818181818181817
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            0.11764705882352941
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            0.17647058823529413
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            0.20588235294117646
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            0.2549019607843137
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            0.24509803921568626
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            0.16058394160583941
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            0.1386861313868613
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            0.17518248175182483
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            0.11678832116788321
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            0.17518248175182483
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            0.23357664233576642
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            0.1
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            0.15
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            0.15
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            0.18
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            0.22
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            0.2
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            0.2127659574468085
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            0.2127659574468085
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            0.2978723404255319
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            0.2765957446808511
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "wf-23",
+      "prompt": "For every row, show rep_id, month, amount, and pct_of_month — the amount as a percentage (amount * 100.0 divided by the total) of ALL sales in that same month, across every rep.",
+      "difficulty": "hard",
+      "hints": [
+        "Now the group is the month, not the rep — partition accordingly.",
+        "amount * 100.0 / SUM(amount) OVER (PARTITION BY month).",
+        "SELECT rep_id, month, amount, amount * 100.0 / SUM(amount) OVER (PARTITION BY month) AS pct_of_month FROM monthly_sales"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, amount * 100.0 / SUM(amount) OVER (PARTITION BY month) AS pct_of_month FROM monthly_sales",
+      "explanation": "Choosing the PARTITION BY column chooses the question you're answering: PARTITION BY rep_id asks 'share of my own history', PARTITION BY month asks 'share of this month's market'. Early months divide among fewer reps, since two joined late.",
+      "tags": [
+        "window",
+        "percent-of-total",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "pct_of_month"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            28.125
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            21.875
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            34.375
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            15.625
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            27.906976744186046
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            18.6046511627907
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            13.953488372093023
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            22.093023255813954
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            17.441860465116278
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            19.130434782608695
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            13.91304347826087
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            15.652173913043478
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            20.869565217391305
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            13.043478260869565
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            17.391304347826086
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            20
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            17.5
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            17.5
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            13.333333333333334
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            15
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            16.666666666666668
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            20.13422818791946
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            12.751677852348994
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            17.449664429530202
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            16.107382550335572
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            14.765100671140939
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            18.79194630872483
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            18.06451612903226
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            15.483870967741936
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            16.129032258064516
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            20.64516129032258
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            12.903225806451612
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            16.774193548387096
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "wf-24",
+      "prompt": "Show each rep's single BEST month: rep_id, month, amount. Use a CTE that assigns ROW_NUMBER per rep by amount (highest first, breaking amount ties by the earlier month), then keep only number 1. Order the result by rep_id.",
+      "difficulty": "hard",
+      "hints": [
+        "You can't put a window function in WHERE — rank in a CTE (WITH …), then filter the CTE.",
+        "ROW_NUMBER() OVER (PARTITION BY rep_id ORDER BY amount DESC, month) AS rn, then WHERE rn = 1 outside.",
+        "WITH ranked AS (SELECT rep_id, month, amount, ROW_NUMBER() OVER (PARTITION BY rep_id ORDER BY amount DESC, month) AS rn FROM monthly_sales) SELECT rep_id, month, amount FROM ranked WHERE rn = 1 ORDER BY rep_id"
+      ],
+      "referenceSolution": "WITH ranked AS (SELECT rep_id, month, amount, ROW_NUMBER() OVER (PARTITION BY rep_id ORDER BY amount DESC, month) AS rn FROM monthly_sales) SELECT rep_id, month, amount FROM ranked WHERE rn = 1 ORDER BY rep_id",
+      "explanation": "Window functions are evaluated after WHERE, so you can't filter on one directly — the CTE materializes the numbering first, and the outer query filters it like a normal column. This subquery-on-ROW_NUMBER shape is THE standard top-N-per-group idiom.",
+      "tags": [
+        "window",
+        "row-number",
+        "top-n",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-05",
+            15000
+          ],
+          [
+            2,
+            "2024-06",
+            12000
+          ],
+          [
+            3,
+            "2024-05",
+            13000
+          ],
+          [
+            4,
+            "2024-06",
+            16000
+          ],
+          [
+            5,
+            "2024-05",
+            11000
+          ],
+          [
+            6,
+            "2024-05",
+            14000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-25",
+      "prompt": "Show each rep's TOP 2 months: rep_id, month, amount. Rank per rep by amount (highest first), breaking amount ties by the earlier month, and keep row numbers 1 and 2. Order the result by rep_id, then amount descending, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "Same CTE-plus-ROW_NUMBER shape as best-month — only the filter changes.",
+        "The tiebreaker matters here: rep 4 has two months at 12000 fighting for 2nd place, so ORDER BY amount DESC, month inside OVER.",
+        "WITH ranked AS (SELECT rep_id, month, amount, ROW_NUMBER() OVER (PARTITION BY rep_id ORDER BY amount DESC, month) AS rn FROM monthly_sales) SELECT rep_id, month, amount FROM ranked WHERE rn <= 2 ORDER BY rep_id, amount DESC, month"
+      ],
+      "referenceSolution": "WITH ranked AS (SELECT rep_id, month, amount, ROW_NUMBER() OVER (PARTITION BY rep_id ORDER BY amount DESC, month) AS rn FROM monthly_sales) SELECT rep_id, month, amount FROM ranked WHERE rn <= 2 ORDER BY rep_id, amount DESC, month",
+      "explanation": "ROW_NUMBER always picks exactly N rows per group, which is why the tiebreaker is essential — with a bare ORDER BY amount DESC, which of rep 4's two 12000 months survives would be arbitrary. RANK() <= 2 would instead keep BOTH tied months, sometimes returning more than N.",
+      "tags": [
+        "window",
+        "row-number",
+        "top-n",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-05",
+            15000
+          ],
+          [
+            1,
+            "2024-06",
+            14000
+          ],
+          [
+            2,
+            "2024-06",
+            12000
+          ],
+          [
+            2,
+            "2024-04",
+            10500
+          ],
+          [
+            3,
+            "2024-05",
+            13000
+          ],
+          [
+            3,
+            "2024-06",
+            12500
+          ],
+          [
+            4,
+            "2024-06",
+            16000
+          ],
+          [
+            4,
+            "2024-03",
+            12000
+          ],
+          [
+            5,
+            "2024-05",
+            11000
+          ],
+          [
+            5,
+            "2024-06",
+            10000
+          ],
+          [
+            6,
+            "2024-05",
+            14000
+          ],
+          [
+            6,
+            "2024-06",
+            13000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-26",
+      "prompt": "Rank the reps by their TOTAL sales across all months: show rep_id, total_sales (the SUM of amount), and overall_rank (RANK by total_sales, highest first). Aggregate in a CTE first, then apply the window. Order the result by overall_rank.",
+      "difficulty": "hard",
+      "hints": [
+        "Two layers: a GROUP BY to get one total per rep, then a window over those totals.",
+        "WITH totals AS (SELECT rep_id, SUM(amount) AS total_sales … GROUP BY rep_id) then RANK() OVER (ORDER BY total_sales DESC).",
+        "WITH totals AS (SELECT rep_id, SUM(amount) AS total_sales FROM monthly_sales GROUP BY rep_id) SELECT rep_id, total_sales, RANK() OVER (ORDER BY total_sales DESC) AS overall_rank FROM totals ORDER BY overall_rank"
+      ],
+      "referenceSolution": "WITH totals AS (SELECT rep_id, SUM(amount) AS total_sales FROM monthly_sales GROUP BY rep_id) SELECT rep_id, total_sales, RANK() OVER (ORDER BY total_sales DESC) AS overall_rank FROM totals ORDER BY overall_rank",
+      "explanation": "GROUP BY collapses to one row per rep, and the window function then ranks those collapsed rows — aggregation and windowing compose cleanly when you layer them with a CTE. Trying to do both in one SELECT works too (windows run after GROUP BY) but is much harder to read.",
+      "tags": [
+        "window",
+        "rank",
+        "top-n"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "total_sales",
+          "overall_rank"
+        ],
+        "rows": [
+          [
+            1,
+            73000,
+            1
+          ],
+          [
+            4,
+            68500,
+            2
+          ],
+          [
+            2,
+            55000,
+            3
+          ],
+          [
+            3,
+            51000,
+            4
+          ],
+          [
+            5,
+            50000,
+            5
+          ],
+          [
+            6,
+            47000,
+            6
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-27",
+      "prompt": "Rank reps WITHIN their region by total sales: show name, region, total_sales, and region_rank (RANK by total_sales within each region, highest first). Join reps to monthly_sales, aggregate per rep in a CTE, then rank. Order the result by region, then region_rank.",
+      "difficulty": "hard",
+      "hints": [
+        "Build the per-rep totals with a JOIN + GROUP BY in a CTE, keeping name and region.",
+        "Then RANK() OVER (PARTITION BY region ORDER BY total_sales DESC).",
+        "WITH totals AS (SELECT r.name, r.region, SUM(m.amount) AS total_sales FROM reps r JOIN monthly_sales m ON m.rep_id = r.id GROUP BY r.id) SELECT name, region, total_sales, RANK() OVER (PARTITION BY region ORDER BY total_sales DESC) AS region_rank FROM totals ORDER BY region, region_rank"
+      ],
+      "referenceSolution": "WITH totals AS (SELECT r.name, r.region, SUM(m.amount) AS total_sales FROM reps r JOIN monthly_sales m ON m.rep_id = r.id GROUP BY r.id) SELECT name, region, total_sales, RANK() OVER (PARTITION BY region ORDER BY total_sales DESC) AS region_rank FROM totals ORDER BY region, region_rank",
+      "explanation": "The regions have different sizes (3, 2 and 1 reps), and PARTITION BY handles that without any special casing — every region gets its own independent 1-based ranking. This join-aggregate-rank pipeline is how real leaderboards are built.",
+      "tags": [
+        "window",
+        "rank",
+        "partition",
+        "top-n"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "region",
+          "total_sales",
+          "region_rank"
+        ],
+        "rows": [
+          [
+            "Ava Torres",
+            "North",
+            73000,
+            1
+          ],
+          [
+            "Ben Ochoa",
+            "North",
+            55000,
+            2
+          ],
+          [
+            "Cara Singh",
+            "North",
+            51000,
+            3
+          ],
+          [
+            "Dan Reyes",
+            "South",
+            68500,
+            1
+          ],
+          [
+            "Elif Aydin",
+            "South",
+            50000,
+            2
+          ],
+          [
+            "Finn Walsh",
+            "West",
+            47000,
+            1
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "wf-28",
+      "prompt": "Split each rep's months into an earlier and a later half using NTILE(2) partitioned by rep: show rep_id, month, amount, and half (1 = earlier, 2 = later). Order the result by rep_id, then month.",
+      "difficulty": "hard",
+      "hints": [
+        "NTILE also works per partition — each rep's rows are dealt into their own buckets.",
+        "NTILE(2) OVER (PARTITION BY rep_id ORDER BY month).",
+        "SELECT rep_id, month, amount, NTILE(2) OVER (PARTITION BY rep_id ORDER BY month) AS half FROM monthly_sales ORDER BY rep_id, month"
+      ],
+      "referenceSolution": "SELECT rep_id, month, amount, NTILE(2) OVER (PARTITION BY rep_id ORDER BY month) AS half FROM monthly_sales ORDER BY rep_id, month",
+      "explanation": "Each partition is split independently: reps with 6 months get halves of 3 and 3, but rep 3's five months split 3 and 2 — when the count is odd, NTILE gives the extra row to the FIRST bucket. Useful for before/after comparisons over uneven histories.",
+      "tags": [
+        "window",
+        "ntile",
+        "partition"
+      ],
+      "expectedResult": {
+        "columns": [
+          "rep_id",
+          "month",
+          "amount",
+          "half"
+        ],
+        "rows": [
+          [
+            1,
+            "2024-01",
+            9000,
+            1
+          ],
+          [
+            1,
+            "2024-02",
+            12000,
+            1
+          ],
+          [
+            1,
+            "2024-03",
+            11000,
+            1
+          ],
+          [
+            1,
+            "2024-04",
+            12000,
+            2
+          ],
+          [
+            1,
+            "2024-05",
+            15000,
+            2
+          ],
+          [
+            1,
+            "2024-06",
+            14000,
+            2
+          ],
+          [
+            2,
+            "2024-01",
+            7000,
+            1
+          ],
+          [
+            2,
+            "2024-02",
+            8000,
+            1
+          ],
+          [
+            2,
+            "2024-03",
+            8000,
+            1
+          ],
+          [
+            2,
+            "2024-04",
+            10500,
+            2
+          ],
+          [
+            2,
+            "2024-05",
+            9500,
+            2
+          ],
+          [
+            2,
+            "2024-06",
+            12000,
+            2
+          ],
+          [
+            3,
+            "2024-02",
+            6000,
+            1
+          ],
+          [
+            3,
+            "2024-03",
+            9000,
+            1
+          ],
+          [
+            3,
+            "2024-04",
+            10500,
+            1
+          ],
+          [
+            3,
+            "2024-05",
+            13000,
+            2
+          ],
+          [
+            3,
+            "2024-06",
+            12500,
+            2
+          ],
+          [
+            4,
+            "2024-01",
+            11000,
+            1
+          ],
+          [
+            4,
+            "2024-02",
+            9500,
+            1
+          ],
+          [
+            4,
+            "2024-03",
+            12000,
+            1
+          ],
+          [
+            4,
+            "2024-04",
+            8000,
+            2
+          ],
+          [
+            4,
+            "2024-05",
+            12000,
+            2
+          ],
+          [
+            4,
+            "2024-06",
+            16000,
+            2
+          ],
+          [
+            5,
+            "2024-01",
+            5000,
+            1
+          ],
+          [
+            5,
+            "2024-02",
+            7500,
+            1
+          ],
+          [
+            5,
+            "2024-03",
+            7500,
+            1
+          ],
+          [
+            5,
+            "2024-04",
+            9000,
+            2
+          ],
+          [
+            5,
+            "2024-05",
+            11000,
+            2
+          ],
+          [
+            5,
+            "2024-06",
+            10000,
+            2
+          ],
+          [
+            6,
+            "2024-03",
+            10000,
+            1
+          ],
+          [
+            6,
+            "2024-04",
+            10000,
+            1
+          ],
+          [
+            6,
+            "2024-05",
+            14000,
+            2
+          ],
+          [
+            6,
+            "2024-06",
+            13000,
+            2
+          ]
+        ],
+        "orderMatters": true
+      }
+    }
+  ]
+}

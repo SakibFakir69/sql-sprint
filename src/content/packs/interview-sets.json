@@ -1,0 +1,1438 @@
+{
+  "id": "interview-sets",
+  "title": "Interview Sets",
+  "version": 1,
+  "tier": "pro",
+  "schema": {
+    "tables": [
+      {
+        "name": "departments",
+        "createSql": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO departments VALUES (1, 'Engineering')",
+          "INSERT INTO departments VALUES (2, 'Sales')",
+          "INSERT INTO departments VALUES (3, 'HR')",
+          "INSERT INTO departments VALUES (4, 'Marketing')"
+        ]
+      },
+      {
+        "name": "employees",
+        "createSql": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, salary INTEGER NOT NULL, dept_id INTEGER NOT NULL, manager_id INTEGER)",
+        "seedSql": [
+          "INSERT INTO employees VALUES (1, 'Maya Rodriguez', 190000, 1, NULL)",
+          "INSERT INTO employees VALUES (2, 'Sam Porter', 150000, 1, 1)",
+          "INSERT INTO employees VALUES (3, 'Lena Fischer', 150000, 1, 1)",
+          "INSERT INTO employees VALUES (4, 'Omar Haddad', 120000, 1, 2)",
+          "INSERT INTO employees VALUES (5, 'Priya Nair', 190000, 1, 2)",
+          "INSERT INTO employees VALUES (6, 'Jack Muller', 140000, 2, NULL)",
+          "INSERT INTO employees VALUES (7, 'Nina Petrova', 88000, 2, 6)",
+          "INSERT INTO employees VALUES (8, 'Tom Baker', 88000, 2, 6)",
+          "INSERT INTO employees VALUES (9, 'Rosa Diaz', 92000, 2, 6)",
+          "INSERT INTO employees VALUES (10, 'Ken Watanabe', 110000, 3, NULL)",
+          "INSERT INTO employees VALUES (11, 'Ivy Chen', 71000, 3, 10)",
+          "INSERT INTO employees VALUES (12, 'Leo Park', 115000, 3, 10)"
+        ]
+      },
+      {
+        "name": "customers",
+        "createSql": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO customers VALUES (1, 'Alice Freeman', 'alice.freeman@example.com', 'Seattle')",
+          "INSERT INTO customers VALUES (2, 'Ben Torres', 'ben.t@example.com', 'Austin')",
+          "INSERT INTO customers VALUES (3, 'Cara Yoon', 'cara.yoon@example.com', 'Denver')",
+          "INSERT INTO customers VALUES (4, 'Dan Idris', 'dan.idris@example.com', 'Boston')",
+          "INSERT INTO customers VALUES (5, 'Elle Novak', 'alice.freeman@example.com', 'Seattle')",
+          "INSERT INTO customers VALUES (6, 'Fred Osei', 'fred.osei@example.com', 'Miami')",
+          "INSERT INTO customers VALUES (7, 'Gina Rossi', 'gina.rossi@example.com', 'Chicago')",
+          "INSERT INTO customers VALUES (8, 'Hank Lee', 'ben.t@example.com', 'Austin')",
+          "INSERT INTO customers VALUES (9, 'Iris Wolf', 'iris.wolf@example.com', 'Portland')",
+          "INSERT INTO customers VALUES (10, 'Jon Sparks', NULL, 'Seattle')"
+        ]
+      },
+      {
+        "name": "orders",
+        "createSql": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, amount REAL NOT NULL, order_date TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO orders VALUES (1, 1, 120.0, '2025-01-05')",
+          "INSERT INTO orders VALUES (2, 1, 80.0, '2025-01-06')",
+          "INSERT INTO orders VALUES (3, 1, 45.5, '2025-01-07')",
+          "INSERT INTO orders VALUES (4, 2, 200.0, '2025-01-12')",
+          "INSERT INTO orders VALUES (5, 3, 60.0, '2025-01-05')",
+          "INSERT INTO orders VALUES (6, 3, 90.0, '2025-01-20')",
+          "INSERT INTO orders VALUES (7, 4, 150.0, '2025-01-28')",
+          "INSERT INTO orders VALUES (8, 2, 75.0, '2025-02-10')",
+          "INSERT INTO orders VALUES (9, 2, 30.0, '2025-02-11')",
+          "INSERT INTO orders VALUES (10, 5, 210.0, '2025-02-14')",
+          "INSERT INTO orders VALUES (11, 1, 55.0, '2025-02-18')",
+          "INSERT INTO orders VALUES (12, 4, 95.0, '2025-02-25')",
+          "INSERT INTO orders VALUES (13, 9, 130.0, '2025-03-03')",
+          "INSERT INTO orders VALUES (14, 9, 130.0, '2025-03-03')",
+          "INSERT INTO orders VALUES (15, 5, 40.0, '2025-03-09')",
+          "INSERT INTO orders VALUES (16, 1, 300.0, '2025-03-15')",
+          "INSERT INTO orders VALUES (17, 3, 85.0, '2025-03-21')",
+          "INSERT INTO orders VALUES (18, 2, 65.0, '2025-04-02')",
+          "INSERT INTO orders VALUES (19, 4, 175.0, '2025-04-08')",
+          "INSERT INTO orders VALUES (20, 9, 20.0, '2025-04-09')",
+          "INSERT INTO orders VALUES (21, 8, 110.0, '2025-04-15')"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "iv-01",
+      "prompt": "Warm-up: what is the highest salary in the company? Return a single column aliased max_salary.",
+      "difficulty": "easy",
+      "hints": [
+        "An aggregate function collapses all rows into a single value.",
+        "The aggregate for the largest value is MAX(). Alias it with AS.",
+        "SELECT MAX(salary) AS max_salary FROM employees"
+      ],
+      "referenceSolution": "SELECT MAX(salary) AS max_salary FROM employees",
+      "explanation": "MAX scans the column and returns the single largest value. Interviewers open with this to set up the much trickier follow-up: the second-highest salary.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "max_salary"
+        ],
+        "rows": [
+          [
+            190000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-02",
+      "prompt": "How many employees does each department have? Return department (the department name) and headcount. Departments with no employees may be omitted.",
+      "difficulty": "easy",
+      "hints": [
+        "You need the department NAME, so join employees to departments first.",
+        "Group the joined rows by department name and count them.",
+        "JOIN departments d ON e.dept_id = d.id ... GROUP BY d.name"
+      ],
+      "referenceSolution": "SELECT d.name AS department, COUNT(*) AS headcount FROM departments d JOIN employees e ON e.dept_id = d.id GROUP BY d.name",
+      "explanation": "JOIN plus GROUP BY plus COUNT is the standard shape for 'how many X per Y'. Interviewers use it as a quick check that you can combine joining and aggregation at all.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "headcount"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            5
+          ],
+          [
+            "HR",
+            3
+          ],
+          [
+            "Sales",
+            4
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-03",
+      "prompt": "What is the total revenue across all orders? Return a single column aliased total_revenue.",
+      "difficulty": "easy",
+      "hints": [
+        "Another whole-table aggregate, this time adding values up.",
+        "The summing aggregate is SUM().",
+        "SELECT SUM(amount) AS total_revenue FROM orders"
+      ],
+      "referenceSolution": "SELECT SUM(amount) AS total_revenue FROM orders",
+      "explanation": "SUM adds every non-NULL value in the column. It's the baseline for the revenue questions later in this pack.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "total_revenue"
+        ],
+        "rows": [
+          [
+            2265.5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-04",
+      "prompt": "Classic interview question: find the second-highest salary in the company WITHOUT using ORDER BY, LIMIT, or window functions. Return a single column aliased second_highest.",
+      "difficulty": "medium",
+      "hints": [
+        "The second-highest salary is the largest salary that is strictly below the maximum.",
+        "A subquery can compute the overall MAX(salary); the outer query filters below it.",
+        "SELECT MAX(salary) ... WHERE salary < (SELECT MAX(salary) FROM employees)"
+      ],
+      "referenceSolution": "SELECT MAX(salary) AS second_highest FROM employees WHERE salary < (SELECT MAX(salary) FROM employees)",
+      "explanation": "The nested-MAX form naturally skips duplicate top salaries (two people earn 190000 here) and needs no sorting. This is probably the single most-asked SQL interview question — it tests subqueries and whether you think about ties.",
+      "tags": [
+        "interview",
+        "ranking",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "second_highest"
+        ],
+        "rows": [
+          [
+            150000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-05",
+      "prompt": "Same classic, second approach: return the second-highest DISTINCT salary using ORDER BY with LIMIT and OFFSET. Alias the column second_highest.",
+      "difficulty": "medium",
+      "hints": [
+        "Sort distinct salaries from highest to lowest, then skip the first row.",
+        "OFFSET skips rows before LIMIT takes them — but without DISTINCT, the tied top salary would occupy the first TWO rows.",
+        "SELECT DISTINCT salary ... ORDER BY salary DESC LIMIT 1 OFFSET 1"
+      ],
+      "referenceSolution": "SELECT DISTINCT salary AS second_highest FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1",
+      "explanation": "Two employees share the top salary, so forgetting DISTINCT makes OFFSET 1 return the maximum again — exactly the trap interviewers set when they ask for this variant.",
+      "tags": [
+        "interview",
+        "ranking"
+      ],
+      "expectedResult": {
+        "columns": [
+          "second_highest"
+        ],
+        "rows": [
+          [
+            150000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-06",
+      "prompt": "Classic interview question: find the THIRD-highest distinct salary and every employee earning it, using DENSE_RANK. Return name and salary.",
+      "difficulty": "hard",
+      "hints": [
+        "Rank employees by salary descending, where tied salaries share a rank and no rank numbers are skipped.",
+        "That ranking function is DENSE_RANK() OVER (ORDER BY salary DESC) — put it in a CTE, then filter.",
+        "WITH ranked AS (SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees) SELECT ... WHERE rnk = 3"
+      ],
+      "referenceSolution": "WITH ranked AS (SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk FROM employees) SELECT name, salary FROM ranked WHERE rnk = 3",
+      "explanation": "DENSE_RANK gives tied salaries the same rank without gaps, so 'rank 3' really means 'third distinct salary'. Interviewers ask this to probe whether you know how ROW_NUMBER, RANK, and DENSE_RANK differ on ties.",
+      "tags": [
+        "interview",
+        "ranking",
+        "window",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "salary"
+        ],
+        "rows": [
+          [
+            "Jack Muller",
+            140000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-07",
+      "prompt": "Produce a salary leaderboard: name, salary, and salary_rank computed with DENSE_RANK (highest salary = rank 1). Order the result by salary_rank, then by name alphabetically.",
+      "difficulty": "medium",
+      "hints": [
+        "This time keep every row and just attach the rank as a column.",
+        "DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank — the window ORDER BY ranks, the outer ORDER BY sorts the output.",
+        "SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank FROM employees ORDER BY salary_rank, name"
+      ],
+      "referenceSolution": "SELECT name, salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS salary_rank FROM employees ORDER BY salary_rank, name",
+      "explanation": "A window function adds a computed column without collapsing rows the way GROUP BY does. Interviewers like leaderboards because tied salaries instantly reveal whether you picked the right ranking function.",
+      "tags": [
+        "interview",
+        "ranking",
+        "window"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "salary",
+          "salary_rank"
+        ],
+        "rows": [
+          [
+            "Maya Rodriguez",
+            190000,
+            1
+          ],
+          [
+            "Priya Nair",
+            190000,
+            1
+          ],
+          [
+            "Lena Fischer",
+            150000,
+            2
+          ],
+          [
+            "Sam Porter",
+            150000,
+            2
+          ],
+          [
+            "Jack Muller",
+            140000,
+            3
+          ],
+          [
+            "Omar Haddad",
+            120000,
+            4
+          ],
+          [
+            "Leo Park",
+            115000,
+            5
+          ],
+          [
+            "Ken Watanabe",
+            110000,
+            6
+          ],
+          [
+            "Rosa Diaz",
+            92000,
+            7
+          ],
+          [
+            "Nina Petrova",
+            88000,
+            8
+          ],
+          [
+            "Tom Baker",
+            88000,
+            8
+          ],
+          [
+            "Ivy Chen",
+            71000,
+            9
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-08",
+      "prompt": "Classic interview question: the customers table contains duplicate emails. Find each email that appears more than once, with how many times it appears. Return email and cnt. Ignore NULL emails.",
+      "difficulty": "medium",
+      "hints": [
+        "Count how many rows share each email value.",
+        "Filtering on an aggregate result happens in HAVING, not WHERE — but the NULL filter belongs in WHERE.",
+        "WHERE email IS NOT NULL GROUP BY email HAVING COUNT(*) > 1"
+      ],
+      "referenceSolution": "SELECT email, COUNT(*) AS cnt FROM customers WHERE email IS NOT NULL GROUP BY email HAVING COUNT(*) > 1",
+      "explanation": "GROUP BY + HAVING COUNT(*) > 1 is the canonical duplicate detector. Interviewers ask it to check you know WHERE filters rows before grouping while HAVING filters groups after.",
+      "tags": [
+        "interview",
+        "dedup",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "email",
+          "cnt"
+        ],
+        "rows": [
+          [
+            "alice.freeman@example.com",
+            2
+          ],
+          [
+            "ben.t@example.com",
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-09",
+      "prompt": "Follow-up: which duplicate customer rows would be deleted if we keep only the LOWEST id per email? Return the id, name, and email of the rows to remove. Ignore NULL emails.",
+      "difficulty": "hard",
+      "hints": [
+        "A row should be removed when another row has the same email but a smaller id.",
+        "Correlate the table with itself: EXISTS a row d with d.email = c.email AND d.id < c.id.",
+        "SELECT ... FROM customers c WHERE c.email IS NOT NULL AND EXISTS (SELECT 1 FROM customers d WHERE d.email = c.email AND d.id < c.id)"
+      ],
+      "referenceSolution": "SELECT c.id, c.name, c.email FROM customers c WHERE c.email IS NOT NULL AND EXISTS (SELECT 1 FROM customers d WHERE d.email = c.email AND d.id < c.id)",
+      "explanation": "The 'keep the lowest id' predicate turns dedup detection into a self-correlated EXISTS — the same predicate you would put in a DELETE. Interviewers ask it to see if you can go from finding duplicates to precisely selecting the disposable ones.",
+      "tags": [
+        "interview",
+        "dedup",
+        "self-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "name",
+          "email"
+        ],
+        "rows": [
+          [
+            5,
+            "Elle Novak",
+            "alice.freeman@example.com"
+          ],
+          [
+            8,
+            "Hank Lee",
+            "ben.t@example.com"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-10",
+      "prompt": "Data-quality check: find exact duplicate orders — the same customer_id, order_date, AND amount appearing more than once. Return customer_id, order_date, amount, and cnt.",
+      "difficulty": "medium",
+      "hints": [
+        "Duplicates over several columns work the same as over one.",
+        "GROUP BY all three columns together, then keep groups with more than one row.",
+        "GROUP BY customer_id, order_date, amount HAVING COUNT(*) > 1"
+      ],
+      "referenceSolution": "SELECT customer_id, order_date, amount, COUNT(*) AS cnt FROM orders GROUP BY customer_id, order_date, amount HAVING COUNT(*) > 1",
+      "explanation": "A 'duplicate' is defined by whichever columns you group on — here a whole logical row. Interviewers use this to check you understand that GROUP BY takes the combination of columns as the key.",
+      "tags": [
+        "interview",
+        "dedup",
+        "aggregate",
+        "dates"
+      ],
+      "expectedResult": {
+        "columns": [
+          "customer_id",
+          "order_date",
+          "amount",
+          "cnt"
+        ],
+        "rows": [
+          [
+            9,
+            "2025-03-03",
+            130,
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-11",
+      "prompt": "Classic interview question: find every employee who earns more than their manager. Return employee, employee_salary, manager, manager_salary.",
+      "difficulty": "medium",
+      "hints": [
+        "manager_id points at another row of the SAME table — you need the table twice.",
+        "Self-join: FROM employees e JOIN employees m ON e.manager_id = m.id, then compare salaries.",
+        "... WHERE e.salary > m.salary, aliasing the four output columns"
+      ],
+      "referenceSolution": "SELECT e.name AS employee, e.salary AS employee_salary, m.name AS manager, m.salary AS manager_salary FROM employees e JOIN employees m ON e.manager_id = m.id WHERE e.salary > m.salary",
+      "explanation": "Joining a table to itself with two aliases is the standard way to compare a row with a related row of the same table. This is a top-3 interview staple because many candidates have never self-joined.",
+      "tags": [
+        "interview",
+        "self-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "employee",
+          "employee_salary",
+          "manager",
+          "manager_salary"
+        ],
+        "rows": [
+          [
+            "Priya Nair",
+            190000,
+            "Sam Porter",
+            150000
+          ],
+          [
+            "Leo Park",
+            115000,
+            "Ken Watanabe",
+            110000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-12",
+      "prompt": "List all distinct pairs of employees who work in the same department — each pair exactly once, and no employee paired with themselves. Return employee_a and employee_b.",
+      "difficulty": "hard",
+      "hints": [
+        "Self-join on dept_id gives you co-workers, but naively you get each pair twice plus self-pairs.",
+        "An inequality on ids fixes both problems at once: e1.id < e2.id.",
+        "FROM employees e1 JOIN employees e2 ON e1.dept_id = e2.dept_id AND e1.id < e2.id"
+      ],
+      "referenceSolution": "SELECT e1.name AS employee_a, e2.name AS employee_b FROM employees e1 JOIN employees e2 ON e1.dept_id = e2.dept_id AND e1.id < e2.id",
+      "explanation": "The `id < id` trick eliminates self-pairs and mirror duplicates (A,B vs B,A) in a single condition. Interviewers ask for pairs precisely to see whether you know it, versus reaching for DISTINCT and hoping.",
+      "tags": [
+        "interview",
+        "self-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "employee_a",
+          "employee_b"
+        ],
+        "rows": [
+          [
+            "Maya Rodriguez",
+            "Lena Fischer"
+          ],
+          [
+            "Maya Rodriguez",
+            "Omar Haddad"
+          ],
+          [
+            "Maya Rodriguez",
+            "Priya Nair"
+          ],
+          [
+            "Maya Rodriguez",
+            "Sam Porter"
+          ],
+          [
+            "Sam Porter",
+            "Lena Fischer"
+          ],
+          [
+            "Sam Porter",
+            "Omar Haddad"
+          ],
+          [
+            "Sam Porter",
+            "Priya Nair"
+          ],
+          [
+            "Lena Fischer",
+            "Omar Haddad"
+          ],
+          [
+            "Lena Fischer",
+            "Priya Nair"
+          ],
+          [
+            "Omar Haddad",
+            "Priya Nair"
+          ],
+          [
+            "Jack Muller",
+            "Nina Petrova"
+          ],
+          [
+            "Jack Muller",
+            "Rosa Diaz"
+          ],
+          [
+            "Jack Muller",
+            "Tom Baker"
+          ],
+          [
+            "Nina Petrova",
+            "Rosa Diaz"
+          ],
+          [
+            "Nina Petrova",
+            "Tom Baker"
+          ],
+          [
+            "Tom Baker",
+            "Rosa Diaz"
+          ],
+          [
+            "Ken Watanabe",
+            "Ivy Chen"
+          ],
+          [
+            "Ken Watanabe",
+            "Leo Park"
+          ],
+          [
+            "Ivy Chen",
+            "Leo Park"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-13",
+      "prompt": "Show each department's highest salary. Return department (the name) and max_salary. Departments with no employees may be omitted.",
+      "difficulty": "medium",
+      "hints": [
+        "Aggregate per group instead of over the whole table.",
+        "Join to departments for the name, GROUP BY it, and take MAX(salary).",
+        "SELECT d.name AS department, MAX(e.salary) AS max_salary ... GROUP BY d.name"
+      ],
+      "referenceSolution": "SELECT d.name AS department, MAX(e.salary) AS max_salary FROM departments d JOIN employees e ON e.dept_id = d.id GROUP BY d.name",
+      "explanation": "MAX per group answers 'how much' — but notice it can't tell you WHO earns it, which is exactly the follow-up interviewers ask next.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "max_salary"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            190000
+          ],
+          [
+            "HR",
+            115000
+          ],
+          [
+            "Sales",
+            140000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-14",
+      "prompt": "Classic interview question: who is the top earner in EACH department? Return department, name, and salary — include ALL tied top earners, and don't use window functions.",
+      "difficulty": "hard",
+      "hints": [
+        "An employee is a top earner if their salary equals the max salary of THEIR OWN department.",
+        "That's a correlated subquery: the inner query references the outer row's dept_id.",
+        "WHERE e.salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id)"
+      ],
+      "referenceSolution": "SELECT d.name AS department, e.name, e.salary FROM employees e JOIN departments d ON d.id = e.dept_id WHERE e.salary = (SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id)",
+      "explanation": "The correlated subquery re-computes the department max for each candidate row, and equality naturally keeps ties (Engineering has two 190000 earners). Interviewers ask this to expose the common wrong answer of GROUP BY with a bare name column.",
+      "tags": [
+        "interview",
+        "aggregate",
+        "ranking"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "name",
+          "salary"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            "Maya Rodriguez",
+            190000
+          ],
+          [
+            "Engineering",
+            "Priya Nair",
+            190000
+          ],
+          [
+            "Sales",
+            "Jack Muller",
+            140000
+          ],
+          [
+            "HR",
+            "Leo Park",
+            115000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-15",
+      "prompt": "Same question, window-function approach: find the top earner(s) per department using MAX() OVER (PARTITION BY ...). Return department, name, and salary.",
+      "difficulty": "hard",
+      "hints": [
+        "A window MAX partitioned by department attaches the department max to every row without collapsing rows.",
+        "You can't filter on a window function in WHERE — compute it in a CTE, then filter in the outer query.",
+        "WITH t AS (SELECT ..., MAX(salary) OVER (PARTITION BY dept_id) AS dept_max FROM employees) SELECT ... WHERE salary = dept_max"
+      ],
+      "referenceSolution": "WITH t AS (SELECT name, dept_id, salary, MAX(salary) OVER (PARTITION BY dept_id) AS dept_max FROM employees) SELECT d.name AS department, t.name, t.salary FROM t JOIN departments d ON d.id = t.dept_id WHERE t.salary = t.dept_max",
+      "explanation": "PARTITION BY gives each row its group's aggregate while keeping every row, and the CTE works around the rule that window results can't appear in WHERE. Interviewers ask for both this and the correlated form to see if you can translate between the two idioms.",
+      "tags": [
+        "interview",
+        "window",
+        "ranking",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "name",
+          "salary"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            "Maya Rodriguez",
+            190000
+          ],
+          [
+            "Engineering",
+            "Priya Nair",
+            190000
+          ],
+          [
+            "Sales",
+            "Jack Muller",
+            140000
+          ],
+          [
+            "HR",
+            "Leo Park",
+            115000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-16",
+      "prompt": "Harder classic: find the second-highest DISTINCT salary in each department. Return department and second_salary, ordered by department name.",
+      "difficulty": "hard",
+      "hints": [
+        "Per-department ranking means PARTITION BY dept_id inside the window.",
+        "DENSE_RANK handles the 150000 tie in Engineering; rank 2 within each partition is what you want.",
+        "WITH ranked AS (SELECT dept_id, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk FROM employees) SELECT DISTINCT ... WHERE rnk = 2 ORDER BY department"
+      ],
+      "referenceSolution": "WITH ranked AS (SELECT dept_id, salary, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk FROM employees) SELECT DISTINCT d.name AS department, r.salary AS second_salary FROM ranked r JOIN departments d ON d.id = r.dept_id WHERE r.rnk = 2 ORDER BY department",
+      "explanation": "This combines the Nth-highest pattern with partitioning — the per-group version of the second-highest-salary classic. Interviewers escalate to it when the global version was too easy; DISTINCT collapses the two tied rank-2 earners in Engineering into one salary row.",
+      "tags": [
+        "interview",
+        "ranking",
+        "window",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "second_salary"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            150000
+          ],
+          [
+            "HR",
+            110000
+          ],
+          [
+            "Sales",
+            92000
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-17",
+      "prompt": "Find employees who earn strictly more than the average salary of their own department. Return name and salary.",
+      "difficulty": "medium",
+      "hints": [
+        "Each row must be compared against an average computed over that row's department.",
+        "Use a correlated subquery: AVG(salary) filtered to the outer row's dept_id.",
+        "WHERE e.salary > (SELECT AVG(salary) FROM employees WHERE dept_id = e.dept_id)"
+      ],
+      "referenceSolution": "SELECT e.name, e.salary FROM employees e WHERE e.salary > (SELECT AVG(salary) FROM employees WHERE dept_id = e.dept_id)",
+      "explanation": "Comparing a row to its group's aggregate is the core skill behind a whole family of interview questions — the correlated subquery makes the per-group average available row by row.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "salary"
+        ],
+        "rows": [
+          [
+            "Maya Rodriguez",
+            190000
+          ],
+          [
+            "Priya Nair",
+            190000
+          ],
+          [
+            "Jack Muller",
+            140000
+          ],
+          [
+            "Ken Watanabe",
+            110000
+          ],
+          [
+            "Leo Park",
+            115000
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-18",
+      "prompt": "Classic interview question: which customers have NEVER placed an order? Return their name, using NOT EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "You are looking for the ABSENCE of matching rows in orders — a plain join can't return those customers.",
+        "NOT EXISTS with a correlated subquery keeps customers for whom no order row exists.",
+        "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)"
+      ],
+      "referenceSolution": "SELECT c.name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
+      "explanation": "This is the anti-join: rows in one table with no match in another. Interviewers ask it constantly because inner-join thinking simply cannot express 'never'.",
+      "tags": [
+        "interview",
+        "anti-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Fred Osei"
+          ],
+          [
+            "Gina Rossi"
+          ],
+          [
+            "Jon Sparks"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-19",
+      "prompt": "Same anti-join, second approach: customers with no orders via LEFT JOIN. Return their id and name.",
+      "difficulty": "medium",
+      "hints": [
+        "A LEFT JOIN keeps every customer; the order columns are NULL where no match exists.",
+        "Filter for those NULL rows on a column that can't otherwise be NULL, like o.id.",
+        "LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL"
+      ],
+      "referenceSolution": "SELECT c.id, c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL",
+      "explanation": "LEFT JOIN ... IS NULL is the other canonical anti-join spelling. Interviewers often follow up by asking why NOT IN is dangerous here — a NULL in the subquery list makes NOT IN return no rows at all.",
+      "tags": [
+        "interview",
+        "anti-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "name"
+        ],
+        "rows": [
+          [
+            6,
+            "Fred Osei"
+          ],
+          [
+            7,
+            "Gina Rossi"
+          ],
+          [
+            10,
+            "Jon Sparks"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-20",
+      "prompt": "Flip the direction: which departments currently have no employees? Return the department name.",
+      "difficulty": "medium",
+      "hints": [
+        "Same anti-join pattern, but departments is now the 'keep everything' side.",
+        "LEFT JOIN employees onto departments and keep the rows with no match.",
+        "LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL"
+      ],
+      "referenceSolution": "SELECT d.name FROM departments d LEFT JOIN employees e ON e.dept_id = d.id WHERE e.id IS NULL",
+      "explanation": "Anti-joins are direction-sensitive: which table you preserve decides which absences you find. Interviewers flip the direction to check the pattern was understood rather than memorized.",
+      "tags": [
+        "interview",
+        "anti-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Marketing"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-21",
+      "prompt": "For customer 1 (Alice Freeman), list each order_date and days_since_prev — the number of days since her previous order (NULL for her first order). Order by order_date.",
+      "difficulty": "hard",
+      "hints": [
+        "You need each row to see the PREVIOUS row's date — that's what LAG is for.",
+        "Subtract julianday(previous date) from julianday(current date) to get days; CAST to an integer.",
+        "CAST(julianday(order_date) - julianday(LAG(order_date) OVER (ORDER BY order_date)) AS INTEGER)"
+      ],
+      "referenceSolution": "SELECT order_date, CAST(julianday(order_date) - julianday(LAG(order_date) OVER (ORDER BY order_date)) AS INTEGER) AS days_since_prev FROM orders WHERE customer_id = 1 ORDER BY order_date",
+      "explanation": "LAG pulls a value from the previous row in window order, turning a sequence of events into gaps between events. Interviewers use it as the entry point to all sessionization and consecutive-activity problems.",
+      "tags": [
+        "interview",
+        "window",
+        "lag-lead",
+        "dates"
+      ],
+      "expectedResult": {
+        "columns": [
+          "order_date",
+          "days_since_prev"
+        ],
+        "rows": [
+          [
+            "2025-01-05",
+            null
+          ],
+          [
+            "2025-01-06",
+            1
+          ],
+          [
+            "2025-01-07",
+            1
+          ],
+          [
+            "2025-02-18",
+            42
+          ],
+          [
+            "2025-03-15",
+            25
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-22",
+      "prompt": "Find customers who placed orders on at least two CONSECUTIVE calendar days. Return each qualifying customer's name once.",
+      "difficulty": "hard",
+      "hints": [
+        "A customer qualifies if they have some order whose date plus one day is also one of their order dates.",
+        "Self-join orders on customer_id, matching o2.order_date to date(o1.order_date, '+1 day').",
+        "SELECT DISTINCT c.name FROM orders o1 JOIN orders o2 ON o2.customer_id = o1.customer_id AND o2.order_date = date(o1.order_date, '+1 day') JOIN customers c ..."
+      ],
+      "referenceSolution": "SELECT DISTINCT c.name FROM orders o1 JOIN orders o2 ON o2.customer_id = o1.customer_id AND o2.order_date = date(o1.order_date, '+1 day') JOIN customers c ON c.id = o1.customer_id",
+      "explanation": "The self-join on 'date + 1 day' is a compact way to detect consecutive activity, and text dates in YYYY-MM-DD format compare correctly with SQLite's date() arithmetic. This is the warm-up form of the famous consecutive-login interview problem.",
+      "tags": [
+        "interview",
+        "self-join",
+        "dates"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Alice Freeman"
+          ],
+          [
+            "Ben Torres"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-23",
+      "prompt": "Classic interview question: report monthly revenue with month-over-month change. Return month (format 'YYYY-MM'), revenue, and mom_change (revenue minus the previous month's revenue; NULL for the first month). Order by month.",
+      "difficulty": "hard",
+      "hints": [
+        "First aggregate orders to one row per month in a CTE, using strftime('%Y-%m', order_date).",
+        "Then LAG(revenue) over month order gives each row the previous month's figure.",
+        "WITH monthly AS (SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS revenue ... GROUP BY month) SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change ..."
+      ],
+      "referenceSolution": "WITH monthly AS (SELECT strftime('%Y-%m', order_date) AS month, SUM(amount) AS revenue FROM orders GROUP BY month) SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS mom_change FROM monthly ORDER BY month",
+      "explanation": "Aggregate first, window second: LAG runs over the monthly rows, not the raw orders. Month-over-month deltas are a standard analytics interview task because they force exactly this two-layer structure.",
+      "tags": [
+        "interview",
+        "window",
+        "lag-lead",
+        "dates",
+        "aggregate",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "month",
+          "revenue",
+          "mom_change"
+        ],
+        "rows": [
+          [
+            "2025-01",
+            745.5,
+            null
+          ],
+          [
+            "2025-02",
+            465,
+            -280.5
+          ],
+          [
+            "2025-03",
+            685,
+            220
+          ],
+          [
+            "2025-04",
+            370,
+            -315
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-24",
+      "prompt": "Running total: for each order date, show daily_revenue and running_total — cumulative revenue up to and including that date. Return order_date, daily_revenue, running_total, ordered by order_date.",
+      "difficulty": "hard",
+      "hints": [
+        "Start with one row per date: GROUP BY order_date with SUM(amount), in a CTE.",
+        "A SUM window over date order accumulates: SUM(daily_revenue) OVER (ORDER BY order_date).",
+        "WITH daily AS (SELECT order_date, SUM(amount) AS daily_revenue FROM orders GROUP BY order_date) SELECT order_date, daily_revenue, SUM(daily_revenue) OVER (ORDER BY order_date) AS running_total ..."
+      ],
+      "referenceSolution": "WITH daily AS (SELECT order_date, SUM(amount) AS daily_revenue FROM orders GROUP BY order_date) SELECT order_date, daily_revenue, SUM(daily_revenue) OVER (ORDER BY order_date) AS running_total FROM daily ORDER BY order_date",
+      "explanation": "SUM as a window function with ORDER BY defaults to a running frame from the start of the partition to the current row. Cumulative metrics show up in nearly every analytics interview, and the aggregate-then-window layering is the part candidates miss.",
+      "tags": [
+        "interview",
+        "window",
+        "aggregate",
+        "dates",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "order_date",
+          "daily_revenue",
+          "running_total"
+        ],
+        "rows": [
+          [
+            "2025-01-05",
+            180,
+            180
+          ],
+          [
+            "2025-01-06",
+            80,
+            260
+          ],
+          [
+            "2025-01-07",
+            45.5,
+            305.5
+          ],
+          [
+            "2025-01-12",
+            200,
+            505.5
+          ],
+          [
+            "2025-01-20",
+            90,
+            595.5
+          ],
+          [
+            "2025-01-28",
+            150,
+            745.5
+          ],
+          [
+            "2025-02-10",
+            75,
+            820.5
+          ],
+          [
+            "2025-02-11",
+            30,
+            850.5
+          ],
+          [
+            "2025-02-14",
+            210,
+            1060.5
+          ],
+          [
+            "2025-02-18",
+            55,
+            1115.5
+          ],
+          [
+            "2025-02-25",
+            95,
+            1210.5
+          ],
+          [
+            "2025-03-03",
+            260,
+            1470.5
+          ],
+          [
+            "2025-03-09",
+            40,
+            1510.5
+          ],
+          [
+            "2025-03-15",
+            300,
+            1810.5
+          ],
+          [
+            "2025-03-21",
+            85,
+            1895.5
+          ],
+          [
+            "2025-04-02",
+            65,
+            1960.5
+          ],
+          [
+            "2025-04-08",
+            175,
+            2135.5
+          ],
+          [
+            "2025-04-09",
+            20,
+            2155.5
+          ],
+          [
+            "2025-04-15",
+            110,
+            2265.5
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-25",
+      "prompt": "Find the mode: which city is home to the most customers, and how many live there? Return city and residents — and it must handle ties by returning ALL tied cities, so no LIMIT 1.",
+      "difficulty": "hard",
+      "hints": [
+        "Count customers per city, then keep the group(s) whose count equals the biggest count.",
+        "The biggest count comes from a subquery over the same grouped counts.",
+        "GROUP BY city HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) AS c FROM customers GROUP BY city))"
+      ],
+      "referenceSolution": "SELECT city, COUNT(*) AS residents FROM customers GROUP BY city HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) AS c FROM customers GROUP BY city)) ",
+      "explanation": "HAVING against a MAX-of-counts subquery returns every tied mode, where ORDER BY count LIMIT 1 would silently drop ties. Interviewers ask for the most-frequent value precisely to see whether your solution survives a tie.",
+      "tags": [
+        "interview",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "city",
+          "residents"
+        ],
+        "rows": [
+          [
+            "Seattle",
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-26",
+      "prompt": "Median discussion: SQLite has no MEDIAN() function, so interviewers ask you to build one. Compute the median salary by numbering the sorted rows and averaging the middle one or two values. Return a single column median_salary.",
+      "difficulty": "hard",
+      "hints": [
+        "Number the rows in salary order with ROW_NUMBER, and capture the total row count with COUNT(*) OVER ().",
+        "For n rows the middle positions are (n+1)/2 and (n+2)/2 using integer division — they coincide when n is odd.",
+        "WITH ranked AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn, COUNT(*) OVER () AS n FROM employees) SELECT AVG(salary) AS median_salary FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2)"
+      ],
+      "referenceSolution": "WITH ranked AS (SELECT salary, ROW_NUMBER() OVER (ORDER BY salary) AS rn, COUNT(*) OVER () AS n FROM employees) SELECT AVG(salary) AS median_salary FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2)",
+      "explanation": "ROW_NUMBER plus a total count turns 'median' into 'average of the middle position(s)', and the integer-division trick handles odd and even counts in one expression. Interviewers ask it to test whether you can compose window primitives into a statistic the engine doesn't provide.",
+      "tags": [
+        "interview",
+        "window",
+        "ranking",
+        "aggregate",
+        "cte"
+      ],
+      "expectedResult": {
+        "columns": [
+          "median_salary"
+        ],
+        "rows": [
+          [
+            117500
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "iv-27",
+      "prompt": "Pivot-style report: for each department, count employees earning 130000 or more versus the rest. Return department, high_earners, and other_earners.",
+      "difficulty": "medium",
+      "hints": [
+        "You need two different counts from ONE pass over the rows — a CASE expression inside an aggregate does that.",
+        "SUM(CASE WHEN condition THEN 1 ELSE 0 END) counts only the rows matching the condition.",
+        "SUM(CASE WHEN e.salary >= 130000 THEN 1 ELSE 0 END) AS high_earners, SUM(CASE WHEN e.salary < 130000 THEN 1 ELSE 0 END) AS other_earners"
+      ],
+      "referenceSolution": "SELECT d.name AS department, SUM(CASE WHEN e.salary >= 130000 THEN 1 ELSE 0 END) AS high_earners, SUM(CASE WHEN e.salary < 130000 THEN 1 ELSE 0 END) AS other_earners FROM departments d JOIN employees e ON e.dept_id = d.id GROUP BY d.name",
+      "explanation": "SUM(CASE WHEN ...) is conditional aggregation — several filtered counts in a single scan, one per output column. It's the interview-standard way to fold categories into columns without multiple queries.",
+      "tags": [
+        "interview",
+        "case-when",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "department",
+          "high_earners",
+          "other_earners"
+        ],
+        "rows": [
+          [
+            "Engineering",
+            4,
+            1
+          ],
+          [
+            "HR",
+            0,
+            3
+          ],
+          [
+            "Sales",
+            1,
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-28",
+      "prompt": "Pivot months into columns: return ONE row with jan_revenue, feb_revenue, mar_revenue, and apr_revenue — total order revenue for 2025-01 through 2025-04 respectively.",
+      "difficulty": "hard",
+      "hints": [
+        "Each output column is a SUM over only the orders of one month.",
+        "Use strftime('%Y-%m', order_date) inside a CASE to pick the month, contributing the amount or 0.",
+        "SUM(CASE WHEN strftime('%Y-%m', order_date) = '2025-01' THEN amount ELSE 0 END) AS jan_revenue, ... (repeat per month, no GROUP BY needed)"
+      ],
+      "referenceSolution": "SELECT SUM(CASE WHEN strftime('%Y-%m', order_date) = '2025-01' THEN amount ELSE 0 END) AS jan_revenue, SUM(CASE WHEN strftime('%Y-%m', order_date) = '2025-02' THEN amount ELSE 0 END) AS feb_revenue, SUM(CASE WHEN strftime('%Y-%m', order_date) = '2025-03' THEN amount ELSE 0 END) AS mar_revenue, SUM(CASE WHEN strftime('%Y-%m', order_date) = '2025-04' THEN amount ELSE 0 END) AS apr_revenue FROM orders",
+      "explanation": "This is the classic pivot: rows become columns via one conditional aggregate per target column. Interviewers ask it because SQL has no generic PIVOT in most engines, so you must build it from CASE.",
+      "tags": [
+        "interview",
+        "case-when",
+        "dates",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "jan_revenue",
+          "feb_revenue",
+          "mar_revenue",
+          "apr_revenue"
+        ],
+        "rows": [
+          [
+            745.5,
+            465,
+            685,
+            370
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-29",
+      "prompt": "Cohort analysis, step 1: group customers by the month of their FIRST order. Return cohort_month (format 'YYYY-MM') and customers — how many customers first ordered in that month.",
+      "difficulty": "hard",
+      "hints": [
+        "First find each customer's first order date: MIN(order_date) grouped by customer.",
+        "Put that in a CTE, then group those first dates by month and count.",
+        "WITH firsts AS (SELECT customer_id, MIN(order_date) AS first_order FROM orders GROUP BY customer_id) SELECT strftime('%Y-%m', first_order) AS cohort_month, COUNT(*) AS customers FROM firsts GROUP BY cohort_month"
+      ],
+      "referenceSolution": "WITH firsts AS (SELECT customer_id, MIN(order_date) AS first_order FROM orders GROUP BY customer_id) SELECT strftime('%Y-%m', first_order) AS cohort_month, COUNT(*) AS customers FROM firsts GROUP BY cohort_month",
+      "explanation": "A cohort is defined by an event's FIRST occurrence per user, which needs its own aggregation layer before you can count cohort sizes. Two-level aggregation via a CTE is the skill being tested here.",
+      "tags": [
+        "interview",
+        "cte",
+        "dates",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "cohort_month",
+          "customers"
+        ],
+        "rows": [
+          [
+            "2025-01",
+            4
+          ],
+          [
+            "2025-02",
+            1
+          ],
+          [
+            "2025-03",
+            1
+          ],
+          [
+            "2025-04",
+            1
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-30",
+      "prompt": "Cohort analysis, step 2 (retention): of the customers whose FIRST order was in 2025-01, how many also placed at least one order in 2025-02? Return a single column retained_customers.",
+      "difficulty": "hard",
+      "hints": [
+        "Reuse the first-order CTE, filtered to first orders in '2025-01'.",
+        "Join those cohort members back to orders and keep only their February orders.",
+        "SELECT COUNT(DISTINCT o.customer_id) ... WHERE strftime('%Y-%m', f.first_order) = '2025-01' AND strftime('%Y-%m', o.order_date) = '2025-02'"
+      ],
+      "referenceSolution": "WITH firsts AS (SELECT customer_id, MIN(order_date) AS first_order FROM orders GROUP BY customer_id) SELECT COUNT(DISTINCT o.customer_id) AS retained_customers FROM firsts f JOIN orders o ON o.customer_id = f.customer_id WHERE strftime('%Y-%m', f.first_order) = '2025-01' AND strftime('%Y-%m', o.order_date) = '2025-02'",
+      "explanation": "Retention counts the intersection of 'in the cohort' and 'active in a later period' — a join between the cohort CTE and the raw events, with COUNT(DISTINCT) guarding against customers who ordered twice that month. This is the core query behind every retention dashboard, which is why analytics interviews lean on it.",
+      "tags": [
+        "interview",
+        "cte",
+        "dates",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "retained_customers"
+        ],
+        "rows": [
+          [
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-31",
+      "prompt": "Produce ONE deduplicated list of names: the department heads (employees with manager_id IS NULL) together with everyone earning 150000 or more. Return a single column name, each name appearing once. Which set operator deduplicates?",
+      "difficulty": "medium",
+      "hints": [
+        "Write two SELECTs — one per group — and combine them with a set operator.",
+        "UNION removes duplicate rows across the combined result; UNION ALL keeps them.",
+        "SELECT name FROM employees WHERE manager_id IS NULL UNION SELECT name FROM employees WHERE salary >= 150000"
+      ],
+      "referenceSolution": "SELECT name FROM employees WHERE manager_id IS NULL UNION SELECT name FROM employees WHERE salary >= 150000",
+      "explanation": "Maya Rodriguez is in both lists but appears once, because UNION deduplicates the combined rows. Interviewers ask this to confirm you choose between UNION and UNION ALL deliberately rather than by habit.",
+      "tags": [
+        "interview",
+        "union"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Jack Muller"
+          ],
+          [
+            "Ken Watanabe"
+          ],
+          [
+            "Lena Fischer"
+          ],
+          [
+            "Maya Rodriguez"
+          ],
+          [
+            "Priya Nair"
+          ],
+          [
+            "Sam Porter"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "iv-32",
+      "prompt": "UNION vs UNION ALL, by the numbers: combining the list of department heads (manager_id IS NULL) with the list of employees earning 150000 or more, return one row with union_all_rows and union_rows — the row counts produced by UNION ALL and by UNION respectively.",
+      "difficulty": "hard",
+      "hints": [
+        "Each count wraps a combined list in a subquery: SELECT COUNT(*) FROM (list1 UNION ALL list2).",
+        "Do it twice — once with UNION ALL, once with UNION — as two scalar subqueries in one SELECT.",
+        "SELECT (SELECT COUNT(*) FROM (... UNION ALL ...)) AS union_all_rows, (SELECT COUNT(*) FROM (... UNION ...)) AS union_rows"
+      ],
+      "referenceSolution": "SELECT (SELECT COUNT(*) FROM (SELECT name FROM employees WHERE manager_id IS NULL UNION ALL SELECT name FROM employees WHERE salary >= 150000)) AS union_all_rows, (SELECT COUNT(*) FROM (SELECT name FROM employees WHERE manager_id IS NULL UNION SELECT name FROM employees WHERE salary >= 150000)) AS union_rows",
+      "explanation": "The gap between the two counts is exactly the overlap between the lists — UNION ALL keeps duplicates (and is cheaper), UNION pays a dedup step. Interviewers love making candidates quantify the difference instead of just reciting it.",
+      "tags": [
+        "interview",
+        "union",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "union_all_rows",
+          "union_rows"
+        ],
+        "rows": [
+          [
+            7,
+            6
+          ]
+        ],
+        "orderMatters": false
+      }
+    }
+  ]
+}

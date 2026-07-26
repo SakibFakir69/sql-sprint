@@ -1,0 +1,2394 @@
+{
+  "id": "joins",
+  "title": "Joins",
+  "version": 1,
+  "tier": "pro",
+  "schema": {
+    "tables": [
+      {
+        "name": "authors",
+        "createSql": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, birth_year INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO authors VALUES (1, 'Maya Okafor', 'Nigeria', 1965)",
+          "INSERT INTO authors VALUES (2, 'Liam Byrne', 'Ireland', 1978)",
+          "INSERT INTO authors VALUES (3, 'Sofia Reyes', 'Mexico', 1982)",
+          "INSERT INTO authors VALUES (4, 'Anton Weiss', 'Germany', 1955)",
+          "INSERT INTO authors VALUES (5, 'Priya Nair', 'India', 1990)",
+          "INSERT INTO authors VALUES (6, 'Elena Volkova', 'Russia', 1970)",
+          "INSERT INTO authors VALUES (7, 'Tomás Silva', 'Portugal', 1948)",
+          "INSERT INTO authors VALUES (8, 'Ingrid Larsen', 'Norway', 1985)"
+        ]
+      },
+      {
+        "name": "books",
+        "createSql": "CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER, genre TEXT NOT NULL, pub_year INTEGER NOT NULL, pages INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO books VALUES (1, 'The Salt Road', 1, 'fiction', 2001, 320)",
+          "INSERT INTO books VALUES (2, 'River of Ash', 1, 'fiction', 2008, 288)",
+          "INSERT INTO books VALUES (3, 'Glass Cities', 2, 'sci-fi', 2015, 412)",
+          "INSERT INTO books VALUES (4, 'Quiet Orbit', 2, 'sci-fi', 2019, 356)",
+          "INSERT INTO books VALUES (5, 'Cactus Moon', 3, 'poetry', 2012, 96)",
+          "INSERT INTO books VALUES (6, 'Iron Harvest', 4, 'history', 1999, 540)",
+          "INSERT INTO books VALUES (7, 'Monsoon Letters', 5, 'fiction', 2021, 240)",
+          "INSERT INTO books VALUES (8, 'The Winter Ledger', 6, 'mystery', 2010, 384)",
+          "INSERT INTO books VALUES (9, 'Songs of the Steppe', 6, 'poetry', 2005, 128)",
+          "INSERT INTO books VALUES (10, 'Folk Tales of the North', NULL, 'folklore', 1987, 210)",
+          "INSERT INTO books VALUES (11, 'Proverbs and Riddles', NULL, 'folklore', 1975, 160)",
+          "INSERT INTO books VALUES (12, 'Deep Current', 3, 'mystery', 2018, 302)"
+        ]
+      },
+      {
+        "name": "members",
+        "createSql": "CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, joined_year INTEGER NOT NULL, invited_by INTEGER)",
+        "seedSql": [
+          "INSERT INTO members VALUES (1, 'Nora Adeyemi', 'Lagos', 2019, NULL)",
+          "INSERT INTO members VALUES (2, 'Felix Braun', 'Berlin', 2020, 1)",
+          "INSERT INTO members VALUES (3, 'Aisha Khan', 'Karachi', 2020, NULL)",
+          "INSERT INTO members VALUES (4, 'Marco Rossi', 'Rome', 2021, 2)",
+          "INSERT INTO members VALUES (5, 'Yuki Tanaka', 'Osaka', 2021, 1)",
+          "INSERT INTO members VALUES (6, 'Clara Duarte', 'Porto', 2022, 3)",
+          "INSERT INTO members VALUES (7, 'Omar Haddad', 'Amman', 2022, NULL)",
+          "INSERT INTO members VALUES (8, 'Lena Fischer', 'Vienna', 2022, 6)",
+          "INSERT INTO members VALUES (9, 'David Osei', 'Accra', 2023, 5)"
+        ]
+      },
+      {
+        "name": "loans",
+        "createSql": "CREATE TABLE loans (id INTEGER PRIMARY KEY, book_id INTEGER NOT NULL, member_id INTEGER NOT NULL, loan_date TEXT NOT NULL, return_date TEXT)",
+        "seedSql": [
+          "INSERT INTO loans VALUES (1, 1, 1, '2024-01-10', '2024-02-01')",
+          "INSERT INTO loans VALUES (2, 3, 2, '2024-01-15', '2024-02-12')",
+          "INSERT INTO loans VALUES (3, 6, 3, '2024-02-03', NULL)",
+          "INSERT INTO loans VALUES (4, 1, 4, '2024-02-20', '2024-03-15')",
+          "INSERT INTO loans VALUES (5, 8, 5, '2024-03-01', '2024-03-25')",
+          "INSERT INTO loans VALUES (6, 10, 2, '2024-03-05', NULL)",
+          "INSERT INTO loans VALUES (7, 5, 6, '2024-03-18', '2024-04-02')",
+          "INSERT INTO loans VALUES (8, 12, 1, '2024-04-01', NULL)",
+          "INSERT INTO loans VALUES (9, 2, 8, '2024-04-10', '2024-05-01')",
+          "INSERT INTO loans VALUES (10, 7, 3, '2024-04-22', '2024-05-14')",
+          "INSERT INTO loans VALUES (11, 3, 5, '2024-05-02', NULL)",
+          "INSERT INTO loans VALUES (12, 10, 6, '2024-05-09', '2024-06-01')",
+          "INSERT INTO loans VALUES (13, 6, 8, '2024-05-20', NULL)",
+          "INSERT INTO loans VALUES (14, 12, 4, '2024-06-02', '2024-06-30')"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "jn-01",
+      "prompt": "Show the title of each book together with its author's name. Only include books that have a known author. Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "A JOIN combines rows from two tables based on a matching condition.",
+        "INNER JOIN keeps only rows that match; connect books.author_id to authors.id with ON.",
+        "SELECT books.title, authors.name FROM books INNER JOIN authors ON books.author_id = authors.id"
+      ],
+      "referenceSolution": "SELECT books.title, authors.name FROM books INNER JOIN authors ON books.author_id = authors.id",
+      "explanation": "INNER JOIN pairs each book row with the author row whose id matches its author_id. Books with a NULL author_id find no match and are dropped.",
+      "tags": [
+        "join",
+        "inner-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "Maya Okafor"
+          ],
+          [
+            "River of Ash",
+            "Maya Okafor"
+          ],
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "The Winter Ledger",
+            "Elena Volkova"
+          ],
+          [
+            "Songs of the Steppe",
+            "Elena Volkova"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-02",
+      "prompt": "For every loan, show the loan_date and the name of the member who borrowed. Return columns: loan_date, name.",
+      "difficulty": "easy",
+      "hints": [
+        "Each loan stores a member_id that points at the members table.",
+        "Join with INNER JOIN members ON loans.member_id = members.id.",
+        "SELECT loans.loan_date, members.name FROM loans INNER JOIN members ON loans.member_id = members.id"
+      ],
+      "referenceSolution": "SELECT loans.loan_date, members.name FROM loans INNER JOIN members ON loans.member_id = members.id",
+      "explanation": "The join condition follows the foreign key: member_id in loans equals id in members. Every loan has a member, so no rows are lost here.",
+      "tags": [
+        "join",
+        "inner-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "loan_date",
+          "name"
+        ],
+        "rows": [
+          [
+            "2024-01-10",
+            "Nora Adeyemi"
+          ],
+          [
+            "2024-01-15",
+            "Felix Braun"
+          ],
+          [
+            "2024-02-03",
+            "Aisha Khan"
+          ],
+          [
+            "2024-02-20",
+            "Marco Rossi"
+          ],
+          [
+            "2024-03-01",
+            "Yuki Tanaka"
+          ],
+          [
+            "2024-03-05",
+            "Felix Braun"
+          ],
+          [
+            "2024-03-18",
+            "Clara Duarte"
+          ],
+          [
+            "2024-04-01",
+            "Nora Adeyemi"
+          ],
+          [
+            "2024-04-10",
+            "Lena Fischer"
+          ],
+          [
+            "2024-04-22",
+            "Aisha Khan"
+          ],
+          [
+            "2024-05-02",
+            "Yuki Tanaka"
+          ],
+          [
+            "2024-05-09",
+            "Clara Duarte"
+          ],
+          [
+            "2024-05-20",
+            "Lena Fischer"
+          ],
+          [
+            "2024-06-02",
+            "Marco Rossi"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-03",
+      "prompt": "List the titles of books written by authors from 'Mexico'. Return column: title.",
+      "difficulty": "easy",
+      "hints": [
+        "Join books to authors first, then filter.",
+        "The filter goes in a WHERE clause on authors.country.",
+        "… INNER JOIN authors ON books.author_id = authors.id WHERE authors.country = 'Mexico'"
+      ],
+      "referenceSolution": "SELECT books.title FROM books INNER JOIN authors ON books.author_id = authors.id WHERE authors.country = 'Mexico'",
+      "explanation": "You can SELECT columns from one table while filtering on the other — after the join, all columns of both tables are available.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Cactus Moon"
+          ],
+          [
+            "Deep Current"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-04",
+      "prompt": "Show each book's title and its author's name, giving the tables the aliases b (books) and a (authors) in your query. Only include books with a known author. Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "A table alias is a short nickname declared right after the table name in FROM or JOIN.",
+        "Write FROM books b INNER JOIN authors a …, then use b.title and a.name.",
+        "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id",
+      "explanation": "Aliases like b and a keep join queries short and readable; once declared, you use the alias instead of the full table name everywhere.",
+      "tags": [
+        "join",
+        "inner-join",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "Maya Okafor"
+          ],
+          [
+            "River of Ash",
+            "Maya Okafor"
+          ],
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "The Winter Ledger",
+            "Elena Volkova"
+          ],
+          [
+            "Songs of the Steppe",
+            "Elena Volkova"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-05",
+      "prompt": "List EVERY book's title along with its author's name; books without a known author must still appear, with NULL as the name. Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "INNER JOIN would drop books whose author_id is NULL — you need the join that keeps the left table complete.",
+        "LEFT JOIN keeps every row of the first (left) table.",
+        "SELECT b.title, a.name FROM books b LEFT JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b LEFT JOIN authors a ON b.author_id = a.id",
+      "explanation": "LEFT JOIN keeps all rows from the left table; where no author matches, the author columns are filled with NULL instead of the book being dropped.",
+      "tags": [
+        "join",
+        "left-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "Maya Okafor"
+          ],
+          [
+            "River of Ash",
+            "Maya Okafor"
+          ],
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "The Winter Ledger",
+            "Elena Volkova"
+          ],
+          [
+            "Songs of the Steppe",
+            "Elena Volkova"
+          ],
+          [
+            "Folk Tales of the North",
+            null
+          ],
+          [
+            "Proverbs and Riddles",
+            null
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-06",
+      "prompt": "For each loan, show the title of the borrowed book and the loan_date. Return columns: title, loan_date.",
+      "difficulty": "easy",
+      "hints": [
+        "loans.book_id points at books.id.",
+        "Join with INNER JOIN books ON loans.book_id = books.id.",
+        "SELECT b.title, l.loan_date FROM loans l INNER JOIN books b ON l.book_id = b.id"
+      ],
+      "referenceSolution": "SELECT b.title, l.loan_date FROM loans l INNER JOIN books b ON l.book_id = b.id",
+      "explanation": "Same foreign-key pattern, different pair of tables: the ON clause always connects the key column to the id it references.",
+      "tags": [
+        "join",
+        "inner-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "loan_date"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "2024-01-10"
+          ],
+          [
+            "Glass Cities",
+            "2024-01-15"
+          ],
+          [
+            "Iron Harvest",
+            "2024-02-03"
+          ],
+          [
+            "The Salt Road",
+            "2024-02-20"
+          ],
+          [
+            "The Winter Ledger",
+            "2024-03-01"
+          ],
+          [
+            "Folk Tales of the North",
+            "2024-03-05"
+          ],
+          [
+            "Cactus Moon",
+            "2024-03-18"
+          ],
+          [
+            "Deep Current",
+            "2024-04-01"
+          ],
+          [
+            "River of Ash",
+            "2024-04-10"
+          ],
+          [
+            "Monsoon Letters",
+            "2024-04-22"
+          ],
+          [
+            "Glass Cities",
+            "2024-05-02"
+          ],
+          [
+            "Folk Tales of the North",
+            "2024-05-09"
+          ],
+          [
+            "Iron Harvest",
+            "2024-05-20"
+          ],
+          [
+            "Deep Current",
+            "2024-06-02"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-07",
+      "prompt": "Show the loan_date of every loan of the book titled 'Iron Harvest'. Return column: loan_date.",
+      "difficulty": "easy",
+      "hints": [
+        "You need the books table only to filter by title.",
+        "Join loans to books, then add WHERE books.title = 'Iron Harvest'.",
+        "SELECT l.loan_date FROM loans l INNER JOIN books b ON l.book_id = b.id WHERE b.title = 'Iron Harvest'"
+      ],
+      "referenceSolution": "SELECT l.loan_date FROM loans l INNER JOIN books b ON l.book_id = b.id WHERE b.title = 'Iron Harvest'",
+      "explanation": "Joins are often used purely for filtering: the title lives in books, the dates live in loans, and the join lets one query use both.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "loan_date"
+        ],
+        "rows": [
+          [
+            "2024-02-03"
+          ],
+          [
+            "2024-05-20"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-08",
+      "prompt": "List the title and the author's name for books published after 2010 (known authors only). Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "Combine an INNER JOIN with a numeric WHERE filter.",
+        "The publication year is books.pub_year.",
+        "… INNER JOIN authors a ON b.author_id = a.id WHERE b.pub_year > 2010"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id WHERE b.pub_year > 2010",
+      "explanation": "WHERE applies after the join, so it can reference columns from either table — here it filters on a books column.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-09",
+      "prompt": "Show each book's title and its author's name (known authors only), ordered alphabetically by title (A→Z). Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "Start from the basic books–authors INNER JOIN.",
+        "Add ORDER BY on the title column, ascending.",
+        "… INNER JOIN authors a ON b.author_id = a.id ORDER BY b.title ASC"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id ORDER BY b.title ASC",
+      "explanation": "ORDER BY works on joined results exactly like on a single table — it sorts the combined rows after the join.",
+      "tags": [
+        "join",
+        "inner-join",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ],
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "River of Ash",
+            "Maya Okafor"
+          ],
+          [
+            "Songs of the Steppe",
+            "Elena Volkova"
+          ],
+          [
+            "The Salt Road",
+            "Maya Okafor"
+          ],
+          [
+            "The Winter Ledger",
+            "Elena Volkova"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "jn-10",
+      "prompt": "List every author's name together with the titles of their books; authors with no books in the library must still appear, with NULL as the title. Return columns: name, title.",
+      "difficulty": "easy",
+      "hints": [
+        "This time authors is the table that must be kept complete.",
+        "Put authors on the left of a LEFT JOIN.",
+        "SELECT a.name, b.title FROM authors a LEFT JOIN books b ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT a.name, b.title FROM authors a LEFT JOIN books b ON b.author_id = a.id",
+      "explanation": "Which table you put on the left of a LEFT JOIN decides which rows survive unmatched. Authors with several books appear once per book.",
+      "tags": [
+        "join",
+        "left-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Maya Okafor",
+            "River of Ash"
+          ],
+          [
+            "Maya Okafor",
+            "The Salt Road"
+          ],
+          [
+            "Liam Byrne",
+            "Glass Cities"
+          ],
+          [
+            "Liam Byrne",
+            "Quiet Orbit"
+          ],
+          [
+            "Sofia Reyes",
+            "Cactus Moon"
+          ],
+          [
+            "Sofia Reyes",
+            "Deep Current"
+          ],
+          [
+            "Anton Weiss",
+            "Iron Harvest"
+          ],
+          [
+            "Priya Nair",
+            "Monsoon Letters"
+          ],
+          [
+            "Elena Volkova",
+            "Songs of the Steppe"
+          ],
+          [
+            "Elena Volkova",
+            "The Winter Ledger"
+          ],
+          [
+            "Tomás Silva",
+            null
+          ],
+          [
+            "Ingrid Larsen",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-11",
+      "prompt": "Show the names of members who currently have a book out — that is, loans whose return_date is NULL. A member appears once per open loan. Return column: name.",
+      "difficulty": "easy",
+      "hints": [
+        "An open loan is one whose return_date IS NULL.",
+        "Join loans to members, then filter with IS NULL.",
+        "… INNER JOIN members m ON l.member_id = m.id WHERE l.return_date IS NULL"
+      ],
+      "referenceSolution": "SELECT m.name FROM loans l INNER JOIN members m ON l.member_id = m.id WHERE l.return_date IS NULL",
+      "explanation": "IS NULL filters combine naturally with joins: the join finds the member, the NULL test finds the loans that are still open.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Aisha Khan"
+          ],
+          [
+            "Felix Braun"
+          ],
+          [
+            "Nora Adeyemi"
+          ],
+          [
+            "Yuki Tanaka"
+          ],
+          [
+            "Lena Fischer"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-12",
+      "prompt": "For every loan, show the loan's id and the genre of the borrowed book. Return columns: id, genre.",
+      "difficulty": "easy",
+      "hints": [
+        "The genre lives in books; the loan id lives in loans.",
+        "Join on loans.book_id = books.id.",
+        "SELECT l.id, b.genre FROM loans l INNER JOIN books b ON l.book_id = b.id"
+      ],
+      "referenceSolution": "SELECT l.id, b.genre FROM loans l INNER JOIN books b ON l.book_id = b.id",
+      "explanation": "When both tables have an id column, qualify which one you mean (l.id) — an unqualified id would be ambiguous.",
+      "tags": [
+        "join",
+        "inner-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "genre"
+        ],
+        "rows": [
+          [
+            1,
+            "fiction"
+          ],
+          [
+            2,
+            "sci-fi"
+          ],
+          [
+            3,
+            "history"
+          ],
+          [
+            4,
+            "fiction"
+          ],
+          [
+            5,
+            "mystery"
+          ],
+          [
+            6,
+            "folklore"
+          ],
+          [
+            7,
+            "poetry"
+          ],
+          [
+            8,
+            "mystery"
+          ],
+          [
+            9,
+            "fiction"
+          ],
+          [
+            10,
+            "fiction"
+          ],
+          [
+            11,
+            "sci-fi"
+          ],
+          [
+            12,
+            "folklore"
+          ],
+          [
+            13,
+            "history"
+          ],
+          [
+            14,
+            "mystery"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-13",
+      "prompt": "List the title and author name for books whose author was born after 1980. Return columns: title, name.",
+      "difficulty": "easy",
+      "hints": [
+        "birth_year is a column of authors.",
+        "Filter the joined rows with WHERE a.birth_year > 1980.",
+        "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id WHERE a.birth_year > 1980"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b INNER JOIN authors a ON b.author_id = a.id WHERE a.birth_year > 1980",
+      "explanation": "The join gives every book row access to its author's attributes, so filtering books by an author property becomes a plain WHERE.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-14",
+      "prompt": "For every loan, show the borrowing member's name and the borrowed book's title. Return columns: name, title.",
+      "difficulty": "medium",
+      "hints": [
+        "loans connects to BOTH members and books — you need two joins.",
+        "Chain them: FROM loans JOIN members … JOIN books …",
+        "SELECT m.name, b.title FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id"
+      ],
+      "referenceSolution": "SELECT m.name, b.title FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id",
+      "explanation": "A junction-style table like loans joins outward to several tables at once; each JOIN has its own ON condition.",
+      "tags": [
+        "join",
+        "inner-join",
+        "multi-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Nora Adeyemi",
+            "The Salt Road"
+          ],
+          [
+            "Felix Braun",
+            "Glass Cities"
+          ],
+          [
+            "Aisha Khan",
+            "Iron Harvest"
+          ],
+          [
+            "Marco Rossi",
+            "The Salt Road"
+          ],
+          [
+            "Yuki Tanaka",
+            "The Winter Ledger"
+          ],
+          [
+            "Felix Braun",
+            "Folk Tales of the North"
+          ],
+          [
+            "Clara Duarte",
+            "Cactus Moon"
+          ],
+          [
+            "Nora Adeyemi",
+            "Deep Current"
+          ],
+          [
+            "Lena Fischer",
+            "River of Ash"
+          ],
+          [
+            "Aisha Khan",
+            "Monsoon Letters"
+          ],
+          [
+            "Yuki Tanaka",
+            "Glass Cities"
+          ],
+          [
+            "Clara Duarte",
+            "Folk Tales of the North"
+          ],
+          [
+            "Lena Fischer",
+            "Iron Harvest"
+          ],
+          [
+            "Marco Rossi",
+            "Deep Current"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-15",
+      "prompt": "Show the names of members who have borrowed a 'fiction' book, once per matching loan. Return column: name.",
+      "difficulty": "medium",
+      "hints": [
+        "Three tables: the genre is in books, the name in members, the connection in loans.",
+        "Join all three, then filter on books.genre.",
+        "… INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id WHERE b.genre = 'fiction'"
+      ],
+      "referenceSolution": "SELECT m.name FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id WHERE b.genre = 'fiction'",
+      "explanation": "The WHERE filter can sit on any of the three tables once they're joined — here it narrows books, which in turn narrows the loans and members shown.",
+      "tags": [
+        "join",
+        "multi-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Nora Adeyemi"
+          ],
+          [
+            "Marco Rossi"
+          ],
+          [
+            "Lena Fischer"
+          ],
+          [
+            "Aisha Khan"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-16",
+      "prompt": "For each loan of a book that has a known author, show the author's name and the book's title. Return columns: name, title.",
+      "difficulty": "medium",
+      "hints": [
+        "Walk two hops: loans → books → authors.",
+        "The second hop joins books.author_id to authors.id.",
+        "SELECT a.name, b.title FROM loans l INNER JOIN books b ON l.book_id = b.id INNER JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT a.name, b.title FROM loans l INNER JOIN books b ON l.book_id = b.id INNER JOIN authors a ON b.author_id = a.id",
+      "explanation": "Multi-table joins can chain through a path of foreign keys; the INNER JOIN silently drops loans of books whose author_id is NULL.",
+      "tags": [
+        "join",
+        "inner-join",
+        "multi-join"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Maya Okafor",
+            "The Salt Road"
+          ],
+          [
+            "Liam Byrne",
+            "Glass Cities"
+          ],
+          [
+            "Anton Weiss",
+            "Iron Harvest"
+          ],
+          [
+            "Maya Okafor",
+            "The Salt Road"
+          ],
+          [
+            "Elena Volkova",
+            "The Winter Ledger"
+          ],
+          [
+            "Sofia Reyes",
+            "Cactus Moon"
+          ],
+          [
+            "Sofia Reyes",
+            "Deep Current"
+          ],
+          [
+            "Maya Okafor",
+            "River of Ash"
+          ],
+          [
+            "Priya Nair",
+            "Monsoon Letters"
+          ],
+          [
+            "Liam Byrne",
+            "Glass Cities"
+          ],
+          [
+            "Anton Weiss",
+            "Iron Harvest"
+          ],
+          [
+            "Sofia Reyes",
+            "Deep Current"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-17",
+      "prompt": "Show every book's title and its author's country; books with an unknown author should show NULL for the country. Return columns: title, country.",
+      "difficulty": "medium",
+      "hints": [
+        "All books must appear, matched or not.",
+        "LEFT JOIN authors and select its country column.",
+        "SELECT b.title, a.country FROM books b LEFT JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT b.title, a.country FROM books b LEFT JOIN authors a ON b.author_id = a.id",
+      "explanation": "In a LEFT JOIN, every column of the right table — not just the join key — becomes NULL for unmatched rows.",
+      "tags": [
+        "join",
+        "left-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "country"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "Nigeria"
+          ],
+          [
+            "River of Ash",
+            "Nigeria"
+          ],
+          [
+            "Glass Cities",
+            "Ireland"
+          ],
+          [
+            "Quiet Orbit",
+            "Ireland"
+          ],
+          [
+            "Cactus Moon",
+            "Mexico"
+          ],
+          [
+            "Iron Harvest",
+            "Germany"
+          ],
+          [
+            "Monsoon Letters",
+            "India"
+          ],
+          [
+            "The Winter Ledger",
+            "Russia"
+          ],
+          [
+            "Songs of the Steppe",
+            "Russia"
+          ],
+          [
+            "Folk Tales of the North",
+            null
+          ],
+          [
+            "Proverbs and Riddles",
+            null
+          ],
+          [
+            "Deep Current",
+            "Mexico"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-18",
+      "prompt": "List all 'folklore' books with their author's name (NULL where the author is unknown). Return columns: title, name.",
+      "difficulty": "medium",
+      "hints": [
+        "Filter on a books column, but keep the LEFT JOIN so unknown authors survive.",
+        "A WHERE condition on the LEFT table's columns doesn't destroy NULL-extended rows.",
+        "… LEFT JOIN authors a ON b.author_id = a.id WHERE b.genre = 'folklore'"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b LEFT JOIN authors a ON b.author_id = a.id WHERE b.genre = 'folklore'",
+      "explanation": "A WHERE filter on left-table columns is safe with LEFT JOIN; only conditions on right-table columns can accidentally turn it back into an INNER JOIN.",
+      "tags": [
+        "join",
+        "left-join",
+        "where",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Folk Tales of the North",
+            null
+          ],
+          [
+            "Proverbs and Riddles",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-19",
+      "prompt": "Show each book's title in a column called book_title and its author's name in a column called author_name (known authors only). Return columns: book_title, author_name.",
+      "difficulty": "medium",
+      "hints": [
+        "Column aliases rename output columns with AS.",
+        "Write b.title AS book_title and a.name AS author_name.",
+        "SELECT b.title AS book_title, a.name AS author_name FROM books b INNER JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT b.title AS book_title, a.name AS author_name FROM books b INNER JOIN authors a ON b.author_id = a.id",
+      "explanation": "Column aliases make joined output self-describing — especially useful when both tables have similarly named columns.",
+      "tags": [
+        "join",
+        "inner-join",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "book_title",
+          "author_name"
+        ],
+        "rows": [
+          [
+            "The Salt Road",
+            "Maya Okafor"
+          ],
+          [
+            "River of Ash",
+            "Maya Okafor"
+          ],
+          [
+            "Glass Cities",
+            "Liam Byrne"
+          ],
+          [
+            "Quiet Orbit",
+            "Liam Byrne"
+          ],
+          [
+            "Cactus Moon",
+            "Sofia Reyes"
+          ],
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Priya Nair"
+          ],
+          [
+            "The Winter Ledger",
+            "Elena Volkova"
+          ],
+          [
+            "Songs of the Steppe",
+            "Elena Volkova"
+          ],
+          [
+            "Deep Current",
+            "Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-20",
+      "prompt": "For each member who was invited by another member, show the member's name in a column called member_name and their inviter's name in a column called inviter_name. Return columns: member_name, inviter_name.",
+      "difficulty": "medium",
+      "hints": [
+        "A self-join joins a table to itself — you must alias both copies.",
+        "One copy plays 'member', the other plays 'inviter': ON m.invited_by = i.id.",
+        "SELECT m.name AS member_name, i.name AS inviter_name FROM members m INNER JOIN members i ON m.invited_by = i.id"
+      ],
+      "referenceSolution": "SELECT m.name AS member_name, i.name AS inviter_name FROM members m INNER JOIN members i ON m.invited_by = i.id",
+      "explanation": "In a self-join the two aliases act like two independent tables. Without AS aliases both output columns would be called name.",
+      "tags": [
+        "join",
+        "self-join",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_name",
+          "inviter_name"
+        ],
+        "rows": [
+          [
+            "Felix Braun",
+            "Nora Adeyemi"
+          ],
+          [
+            "Marco Rossi",
+            "Felix Braun"
+          ],
+          [
+            "Yuki Tanaka",
+            "Nora Adeyemi"
+          ],
+          [
+            "Clara Duarte",
+            "Aisha Khan"
+          ],
+          [
+            "Lena Fischer",
+            "Clara Duarte"
+          ],
+          [
+            "David Osei",
+            "Yuki Tanaka"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-21",
+      "prompt": "Show every member's name as member_name and their inviter's name as inviter_name; members with no inviter must appear with NULL as inviter_name. Return columns: member_name, inviter_name.",
+      "difficulty": "medium",
+      "hints": [
+        "Same self-join as before, but no member may be dropped.",
+        "Turn the INNER into a LEFT JOIN.",
+        "… FROM members m LEFT JOIN members i ON m.invited_by = i.id"
+      ],
+      "referenceSolution": "SELECT m.name AS member_name, i.name AS inviter_name FROM members m LEFT JOIN members i ON m.invited_by = i.id",
+      "explanation": "Self-joins compose with LEFT JOIN like any other join: unmatched members keep their row and get NULL for the inviter columns.",
+      "tags": [
+        "join",
+        "self-join",
+        "left-join",
+        "null",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_name",
+          "inviter_name"
+        ],
+        "rows": [
+          [
+            "Nora Adeyemi",
+            null
+          ],
+          [
+            "Felix Braun",
+            "Nora Adeyemi"
+          ],
+          [
+            "Aisha Khan",
+            null
+          ],
+          [
+            "Marco Rossi",
+            "Felix Braun"
+          ],
+          [
+            "Yuki Tanaka",
+            "Nora Adeyemi"
+          ],
+          [
+            "Clara Duarte",
+            "Aisha Khan"
+          ],
+          [
+            "Omar Haddad",
+            null
+          ],
+          [
+            "Lena Fischer",
+            "Clara Duarte"
+          ],
+          [
+            "David Osei",
+            "Yuki Tanaka"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-22",
+      "prompt": "Show each loan's member name and loan_date, ordered from the earliest loan_date to the latest. Return columns: name, loan_date.",
+      "difficulty": "medium",
+      "hints": [
+        "Join loans to members, then sort.",
+        "Dates stored as YYYY-MM-DD text sort correctly with ORDER BY.",
+        "… INNER JOIN members m ON l.member_id = m.id ORDER BY l.loan_date ASC"
+      ],
+      "referenceSolution": "SELECT m.name, l.loan_date FROM loans l INNER JOIN members m ON l.member_id = m.id ORDER BY l.loan_date ASC",
+      "explanation": "ISO-formatted date strings (YYYY-MM-DD) sort chronologically as plain text, so ORDER BY works without any date functions.",
+      "tags": [
+        "join",
+        "inner-join",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "loan_date"
+        ],
+        "rows": [
+          [
+            "Nora Adeyemi",
+            "2024-01-10"
+          ],
+          [
+            "Felix Braun",
+            "2024-01-15"
+          ],
+          [
+            "Aisha Khan",
+            "2024-02-03"
+          ],
+          [
+            "Marco Rossi",
+            "2024-02-20"
+          ],
+          [
+            "Yuki Tanaka",
+            "2024-03-01"
+          ],
+          [
+            "Felix Braun",
+            "2024-03-05"
+          ],
+          [
+            "Clara Duarte",
+            "2024-03-18"
+          ],
+          [
+            "Nora Adeyemi",
+            "2024-04-01"
+          ],
+          [
+            "Lena Fischer",
+            "2024-04-10"
+          ],
+          [
+            "Aisha Khan",
+            "2024-04-22"
+          ],
+          [
+            "Yuki Tanaka",
+            "2024-05-02"
+          ],
+          [
+            "Clara Duarte",
+            "2024-05-09"
+          ],
+          [
+            "Lena Fischer",
+            "2024-05-20"
+          ],
+          [
+            "Marco Rossi",
+            "2024-06-02"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "jn-23",
+      "prompt": "List the titles of books that have never been loaned. Use a LEFT JOIN — not a subquery. Return column: title.",
+      "difficulty": "medium",
+      "hints": [
+        "LEFT JOIN books to loans: never-loaned books get NULL in every loans column.",
+        "Keep only the NULL-extended rows.",
+        "… LEFT JOIN loans l ON l.book_id = b.id WHERE l.id IS NULL"
+      ],
+      "referenceSolution": "SELECT b.title FROM books b LEFT JOIN loans l ON l.book_id = b.id WHERE l.id IS NULL",
+      "explanation": "This is the anti-join pattern: LEFT JOIN, then keep rows where the right table's key IS NULL — i.e. rows with no match at all.",
+      "tags": [
+        "join",
+        "left-join",
+        "anti-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Quiet Orbit"
+          ],
+          [
+            "Songs of the Steppe"
+          ],
+          [
+            "Proverbs and Riddles"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-24",
+      "prompt": "List the names of members who have never borrowed anything, using the LEFT JOIN anti-join pattern. Return column: name.",
+      "difficulty": "medium",
+      "hints": [
+        "Same anti-join idea, starting from members.",
+        "LEFT JOIN loans ON the member key.",
+        "… LEFT JOIN loans l ON l.member_id = m.id WHERE l.id IS NULL"
+      ],
+      "referenceSolution": "SELECT m.name FROM members m LEFT JOIN loans l ON l.member_id = m.id WHERE l.id IS NULL",
+      "explanation": "Test IS NULL on a NOT NULL column of the right table (like its primary key) — that guarantees NULL truly means 'no match' rather than 'matched a NULL value'.",
+      "tags": [
+        "join",
+        "left-join",
+        "anti-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Omar Haddad"
+          ],
+          [
+            "David Osei"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-25",
+      "prompt": "Using a CROSS JOIN, count how many author–member pairs are possible. Return one row with a single column called pair_count.",
+      "difficulty": "hard",
+      "hints": [
+        "CROSS JOIN has no ON clause — it pairs every row of one table with every row of the other.",
+        "The result size is rows(authors) × rows(members); COUNT(*) measures it.",
+        "SELECT COUNT(*) AS pair_count FROM authors CROSS JOIN members"
+      ],
+      "referenceSolution": "SELECT COUNT(*) AS pair_count FROM authors CROSS JOIN members",
+      "explanation": "A CROSS JOIN produces the Cartesian product — 8 × 9 = 72 rows here. Forgetting a join condition gives you exactly this blow-up, which is why it's worth recognizing.",
+      "tags": [
+        "join",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "pair_count"
+        ],
+        "rows": [
+          [
+            72
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-26",
+      "prompt": "Show the title and pages of every book by 'Elena Volkova', ordered by pages from largest to smallest. Return columns: title, pages.",
+      "difficulty": "medium",
+      "hints": [
+        "Join to authors just to filter by the author's name.",
+        "Sort with ORDER BY … DESC.",
+        "… WHERE a.name = 'Elena Volkova' ORDER BY b.pages DESC"
+      ],
+      "referenceSolution": "SELECT b.title, b.pages FROM books b INNER JOIN authors a ON b.author_id = a.id WHERE a.name = 'Elena Volkova' ORDER BY b.pages DESC",
+      "explanation": "Filtering on one table and sorting by another's column is routine once joined — every column of both tables is available to every clause.",
+      "tags": [
+        "join",
+        "inner-join",
+        "where",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "pages"
+        ],
+        "rows": [
+          [
+            "The Winter Ledger",
+            384
+          ],
+          [
+            "Songs of the Steppe",
+            128
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "jn-27",
+      "prompt": "Show EVERY author's name, and the title of their 'poetry' books where they have any; all other authors must still appear with NULL as the title. Put the genre condition in the ON clause. Return columns: name, title.",
+      "difficulty": "hard",
+      "hints": [
+        "With LEFT JOIN, a condition in ON restricts which rows can MATCH — it never removes left-table rows.",
+        "The same condition in WHERE would delete the NULL-extended authors.",
+        "… LEFT JOIN books b ON b.author_id = a.id AND b.genre = 'poetry'"
+      ],
+      "referenceSolution": "SELECT a.name, b.title FROM authors a LEFT JOIN books b ON b.author_id = a.id AND b.genre = 'poetry'",
+      "explanation": "In a LEFT JOIN, ON decides what counts as a match while WHERE filters the final rows — moving a right-table condition between them changes the result.",
+      "tags": [
+        "join",
+        "left-join",
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Maya Okafor",
+            null
+          ],
+          [
+            "Liam Byrne",
+            null
+          ],
+          [
+            "Sofia Reyes",
+            "Cactus Moon"
+          ],
+          [
+            "Anton Weiss",
+            null
+          ],
+          [
+            "Priya Nair",
+            null
+          ],
+          [
+            "Elena Volkova",
+            "Songs of the Steppe"
+          ],
+          [
+            "Tomás Silva",
+            null
+          ],
+          [
+            "Ingrid Larsen",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-28",
+      "prompt": "Show the loan_date and the borrowing member's name for every loan of the book 'Glass Cities'. Return columns: loan_date, name.",
+      "difficulty": "medium",
+      "hints": [
+        "Three tables again: books for the title filter, members for the name.",
+        "Both joins hang off loans.",
+        "… INNER JOIN books b ON l.book_id = b.id INNER JOIN members m ON l.member_id = m.id WHERE b.title = 'Glass Cities'"
+      ],
+      "referenceSolution": "SELECT l.loan_date, m.name FROM loans l INNER JOIN books b ON l.book_id = b.id INNER JOIN members m ON l.member_id = m.id WHERE b.title = 'Glass Cities'",
+      "explanation": "loans is the hub: one join reaches the book for filtering, the other reaches the member for display.",
+      "tags": [
+        "join",
+        "multi-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "loan_date",
+          "name"
+        ],
+        "rows": [
+          [
+            "2024-01-15",
+            "Felix Braun"
+          ],
+          [
+            "2024-05-02",
+            "Yuki Tanaka"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-29",
+      "prompt": "For every book currently out on loan (return_date IS NULL), show the book's title and the name of the member holding it. Return columns: title, name.",
+      "difficulty": "medium",
+      "hints": [
+        "Start from open loans (return_date IS NULL).",
+        "Join outward to books and members.",
+        "… INNER JOIN books b ON l.book_id = b.id INNER JOIN members m ON l.member_id = m.id WHERE l.return_date IS NULL"
+      ],
+      "referenceSolution": "SELECT b.title, m.name FROM loans l INNER JOIN books b ON l.book_id = b.id INNER JOIN members m ON l.member_id = m.id WHERE l.return_date IS NULL",
+      "explanation": "Filtering the hub table (loans) narrows the whole joined result — only open loans contribute rows.",
+      "tags": [
+        "join",
+        "multi-join",
+        "where",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Iron Harvest",
+            "Aisha Khan"
+          ],
+          [
+            "Folk Tales of the North",
+            "Felix Braun"
+          ],
+          [
+            "Deep Current",
+            "Nora Adeyemi"
+          ],
+          [
+            "Glass Cities",
+            "Yuki Tanaka"
+          ],
+          [
+            "Iron Harvest",
+            "Lena Fischer"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-30",
+      "prompt": "List the member's name and the borrowed book's title for all loans by members from 'Berlin' or 'Osaka'. Return columns: name, title.",
+      "difficulty": "medium",
+      "hints": [
+        "The city filter belongs to members.",
+        "IN ('Berlin', 'Osaka') matches either city.",
+        "… WHERE m.city IN ('Berlin', 'Osaka')"
+      ],
+      "referenceSolution": "SELECT m.name, b.title FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id WHERE m.city IN ('Berlin', 'Osaka')",
+      "explanation": "Everything you know about WHERE — IN lists, comparisons, NULL tests — carries over unchanged to joined queries.",
+      "tags": [
+        "join",
+        "multi-join",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Felix Braun",
+            "Glass Cities"
+          ],
+          [
+            "Yuki Tanaka",
+            "The Winter Ledger"
+          ],
+          [
+            "Felix Braun",
+            "Folk Tales of the North"
+          ],
+          [
+            "Yuki Tanaka",
+            "Glass Cities"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-31",
+      "prompt": "List the title and author's name (NULL if unknown) of all books published before 2000. Return columns: title, name.",
+      "difficulty": "medium",
+      "hints": [
+        "Old books include the anonymous folklore collections — don't lose them.",
+        "LEFT JOIN plus a WHERE on the books side.",
+        "… LEFT JOIN authors a ON b.author_id = a.id WHERE b.pub_year < 2000"
+      ],
+      "referenceSolution": "SELECT b.title, a.name FROM books b LEFT JOIN authors a ON b.author_id = a.id WHERE b.pub_year < 2000",
+      "explanation": "Choosing LEFT vs INNER is a data question: if unmatched left rows should appear in your answer, only LEFT JOIN keeps them.",
+      "tags": [
+        "join",
+        "left-join",
+        "where",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "name"
+        ],
+        "rows": [
+          [
+            "Iron Harvest",
+            "Anton Weiss"
+          ],
+          [
+            "Folk Tales of the North",
+            null
+          ],
+          [
+            "Proverbs and Riddles",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-32",
+      "prompt": "For each book with a known author, produce one column called credit containing the title, the text ' by ', and the author's name concatenated together (e.g. 'Cactus Moon by Sofia Reyes'). Return column: credit.",
+      "difficulty": "medium",
+      "hints": [
+        "SQLite concatenates strings with the || operator.",
+        "Build title || ' by ' || name and alias it with AS.",
+        "SELECT b.title || ' by ' || a.name AS credit FROM books b INNER JOIN authors a ON b.author_id = a.id"
+      ],
+      "referenceSolution": "SELECT b.title || ' by ' || a.name AS credit FROM books b INNER JOIN authors a ON b.author_id = a.id",
+      "explanation": "Expressions in the SELECT list can mix columns from both joined tables; AS names the computed column.",
+      "tags": [
+        "join",
+        "inner-join",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "credit"
+        ],
+        "rows": [
+          [
+            "The Salt Road by Maya Okafor"
+          ],
+          [
+            "River of Ash by Maya Okafor"
+          ],
+          [
+            "Glass Cities by Liam Byrne"
+          ],
+          [
+            "Quiet Orbit by Liam Byrne"
+          ],
+          [
+            "Cactus Moon by Sofia Reyes"
+          ],
+          [
+            "Iron Harvest by Anton Weiss"
+          ],
+          [
+            "Monsoon Letters by Priya Nair"
+          ],
+          [
+            "The Winter Ledger by Elena Volkova"
+          ],
+          [
+            "Songs of the Steppe by Elena Volkova"
+          ],
+          [
+            "Deep Current by Sofia Reyes"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-33",
+      "prompt": "Show the member's name and the book's title for every loan, ordered by member name (A→Z) and then by title (A→Z) within the same member. Return columns: name, title.",
+      "difficulty": "medium",
+      "hints": [
+        "Two sort keys, comma-separated.",
+        "The first key sorts members; the second breaks ties among a member's loans.",
+        "… ORDER BY m.name ASC, b.title ASC"
+      ],
+      "referenceSolution": "SELECT m.name, b.title FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id ORDER BY m.name ASC, b.title ASC",
+      "explanation": "Multi-column ORDER BY behaves the same on joined results: the second key only matters within groups tied on the first.",
+      "tags": [
+        "join",
+        "multi-join",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Aisha Khan",
+            "Iron Harvest"
+          ],
+          [
+            "Aisha Khan",
+            "Monsoon Letters"
+          ],
+          [
+            "Clara Duarte",
+            "Cactus Moon"
+          ],
+          [
+            "Clara Duarte",
+            "Folk Tales of the North"
+          ],
+          [
+            "Felix Braun",
+            "Folk Tales of the North"
+          ],
+          [
+            "Felix Braun",
+            "Glass Cities"
+          ],
+          [
+            "Lena Fischer",
+            "Iron Harvest"
+          ],
+          [
+            "Lena Fischer",
+            "River of Ash"
+          ],
+          [
+            "Marco Rossi",
+            "Deep Current"
+          ],
+          [
+            "Marco Rossi",
+            "The Salt Road"
+          ],
+          [
+            "Nora Adeyemi",
+            "Deep Current"
+          ],
+          [
+            "Nora Adeyemi",
+            "The Salt Road"
+          ],
+          [
+            "Yuki Tanaka",
+            "Glass Cities"
+          ],
+          [
+            "Yuki Tanaka",
+            "The Winter Ledger"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "jn-34",
+      "prompt": "List the names of authors who have no books in the library, using the LEFT JOIN anti-join pattern. Return column: name.",
+      "difficulty": "medium",
+      "hints": [
+        "Anti-join again: authors LEFT JOIN books.",
+        "No match means every books column is NULL.",
+        "… LEFT JOIN books b ON b.author_id = a.id WHERE b.id IS NULL"
+      ],
+      "referenceSolution": "SELECT a.name FROM authors a LEFT JOIN books b ON b.author_id = a.id WHERE b.id IS NULL",
+      "explanation": "The anti-join works in any direction — swap which table is on the left to ask 'which X have no Y'.",
+      "tags": [
+        "join",
+        "left-join",
+        "anti-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Tomás Silva"
+          ],
+          [
+            "Ingrid Larsen"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-35",
+      "prompt": "For each member invited by another member, show the member's name as member_name and the inviter's name as inviter_name, but only where the member joined in a LATER year than their inviter. Return columns: member_name, inviter_name.",
+      "difficulty": "hard",
+      "hints": [
+        "Self-join first, compare afterwards.",
+        "Both aliases expose their own joined_year column.",
+        "… INNER JOIN members i ON m.invited_by = i.id WHERE m.joined_year > i.joined_year"
+      ],
+      "referenceSolution": "SELECT m.name AS member_name, i.name AS inviter_name FROM members m INNER JOIN members i ON m.invited_by = i.id WHERE m.joined_year > i.joined_year",
+      "explanation": "After a self-join you can compare a row's values against its related row's values — here the same column, joined_year, from two different rows.",
+      "tags": [
+        "join",
+        "self-join",
+        "where",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_name",
+          "inviter_name"
+        ],
+        "rows": [
+          [
+            "Felix Braun",
+            "Nora Adeyemi"
+          ],
+          [
+            "Marco Rossi",
+            "Felix Braun"
+          ],
+          [
+            "Yuki Tanaka",
+            "Nora Adeyemi"
+          ],
+          [
+            "Clara Duarte",
+            "Aisha Khan"
+          ],
+          [
+            "David Osei",
+            "Yuki Tanaka"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-36",
+      "prompt": "Show the member/inviter pairs where both joined in the SAME year: the member's name as member_name and the inviter's name as inviter_name. Return columns: member_name, inviter_name.",
+      "difficulty": "hard",
+      "hints": [
+        "Identical shape to the previous self-join, different comparison.",
+        "Test equality between the two aliases' joined_year columns.",
+        "… INNER JOIN members i ON m.invited_by = i.id WHERE m.joined_year = i.joined_year"
+      ],
+      "referenceSolution": "SELECT m.name AS member_name, i.name AS inviter_name FROM members m INNER JOIN members i ON m.invited_by = i.id WHERE m.joined_year = i.joined_year",
+      "explanation": "The join condition (who invited whom) and the WHERE comparison (same year) are independent — ON wires rows together, WHERE inspects the pairs.",
+      "tags": [
+        "join",
+        "self-join",
+        "where",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "member_name",
+          "inviter_name"
+        ],
+        "rows": [
+          [
+            "Lena Fischer",
+            "Clara Duarte"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-37",
+      "prompt": "List EVERY member's name and the titles of the books they have borrowed; members who never borrowed must appear once with NULL as the title. Return columns: name, title.",
+      "difficulty": "hard",
+      "hints": [
+        "Chain two LEFT JOINs: members → loans → books.",
+        "The second join must ALSO be LEFT — an INNER there would drop the NULL-extended members.",
+        "… LEFT JOIN loans l ON l.member_id = m.id LEFT JOIN books b ON l.book_id = b.id"
+      ],
+      "referenceSolution": "SELECT m.name, b.title FROM members m LEFT JOIN loans l ON l.member_id = m.id LEFT JOIN books b ON l.book_id = b.id",
+      "explanation": "Once a LEFT JOIN introduces NULL rows, every later join in the chain must be LEFT too, or the NULL join keys will fail the next INNER match and silently drop those rows.",
+      "tags": [
+        "join",
+        "left-join",
+        "multi-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Nora Adeyemi",
+            "The Salt Road"
+          ],
+          [
+            "Nora Adeyemi",
+            "Deep Current"
+          ],
+          [
+            "Felix Braun",
+            "Glass Cities"
+          ],
+          [
+            "Felix Braun",
+            "Folk Tales of the North"
+          ],
+          [
+            "Aisha Khan",
+            "Iron Harvest"
+          ],
+          [
+            "Aisha Khan",
+            "Monsoon Letters"
+          ],
+          [
+            "Marco Rossi",
+            "The Salt Road"
+          ],
+          [
+            "Marco Rossi",
+            "Deep Current"
+          ],
+          [
+            "Yuki Tanaka",
+            "Glass Cities"
+          ],
+          [
+            "Yuki Tanaka",
+            "The Winter Ledger"
+          ],
+          [
+            "Clara Duarte",
+            "Cactus Moon"
+          ],
+          [
+            "Clara Duarte",
+            "Folk Tales of the North"
+          ],
+          [
+            "Omar Haddad",
+            null
+          ],
+          [
+            "Lena Fischer",
+            "River of Ash"
+          ],
+          [
+            "Lena Fischer",
+            "Iron Harvest"
+          ],
+          [
+            "David Osei",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-38",
+      "prompt": "List the titles of books that have a known author but have never been loaned. Return column: title.",
+      "difficulty": "hard",
+      "hints": [
+        "Combine the anti-join with an extra condition on books.",
+        "'Known author' means author_id IS NOT NULL.",
+        "… LEFT JOIN loans l ON l.book_id = b.id WHERE l.id IS NULL AND b.author_id IS NOT NULL"
+      ],
+      "referenceSolution": "SELECT b.title FROM books b LEFT JOIN loans l ON l.book_id = b.id WHERE l.id IS NULL AND b.author_id IS NOT NULL",
+      "explanation": "Anti-join conditions compose with ordinary filters in the same WHERE — one IS NULL detects the missing match, one IS NOT NULL checks a real column.",
+      "tags": [
+        "join",
+        "left-join",
+        "anti-join",
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Quiet Orbit"
+          ],
+          [
+            "Songs of the Steppe"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-39",
+      "prompt": "Using CROSS JOIN, pair every author from 'Ireland' with every 'poetry' book: show the author's name as author_name and the book's title as book_title. Return columns: author_name, book_title.",
+      "difficulty": "hard",
+      "hints": [
+        "CROSS JOIN builds all combinations; WHERE then narrows both sides independently.",
+        "There is no ON clause — the two filters are not a join condition.",
+        "… FROM authors a CROSS JOIN books b WHERE a.country = 'Ireland' AND b.genre = 'poetry'"
+      ],
+      "referenceSolution": "SELECT a.name AS author_name, b.title AS book_title FROM authors a CROSS JOIN books b WHERE a.country = 'Ireland' AND b.genre = 'poetry'",
+      "explanation": "A CROSS JOIN plus separate per-table filters still pairs every surviving row with every other — there's no matching, just combination.",
+      "tags": [
+        "join",
+        "where",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "author_name",
+          "book_title"
+        ],
+        "rows": [
+          [
+            "Liam Byrne",
+            "Cactus Moon"
+          ],
+          [
+            "Liam Byrne",
+            "Songs of the Steppe"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-40",
+      "prompt": "Show the titles of books that would be dropped if you replaced 'books LEFT JOIN authors' with an INNER JOIN — i.e. books with no matching author. Answer with a LEFT JOIN and an IS NULL test on authors.id. Return column: title.",
+      "difficulty": "hard",
+      "hints": [
+        "The difference between LEFT and INNER is exactly the unmatched left rows.",
+        "Unmatched rows have NULL in authors.id after the LEFT JOIN.",
+        "… LEFT JOIN authors a ON b.author_id = a.id WHERE a.id IS NULL"
+      ],
+      "referenceSolution": "SELECT b.title FROM books b LEFT JOIN authors a ON b.author_id = a.id WHERE a.id IS NULL",
+      "explanation": "LEFT JOIN … IS NULL isolates precisely the rows an INNER JOIN would discard — a handy way to audit what a join is silently dropping.",
+      "tags": [
+        "join",
+        "left-join",
+        "anti-join",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Folk Tales of the North"
+          ],
+          [
+            "Proverbs and Riddles"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "jn-41",
+      "prompt": "For every returned loan (return_date IS NOT NULL), show the member's name, the book's title, and the return_date, ordered by return_date from most recent to oldest. Return columns: name, title, return_date.",
+      "difficulty": "hard",
+      "hints": [
+        "Three tables, an IS NOT NULL filter, and a sort.",
+        "IS NOT NULL keeps only completed loans.",
+        "… WHERE l.return_date IS NOT NULL ORDER BY l.return_date DESC"
+      ],
+      "referenceSolution": "SELECT m.name, b.title, l.return_date FROM loans l INNER JOIN members m ON l.member_id = m.id INNER JOIN books b ON l.book_id = b.id WHERE l.return_date IS NOT NULL ORDER BY l.return_date DESC",
+      "explanation": "This is the full pipeline in one query: join to gather columns, WHERE to filter, ORDER BY to present — each clause independent of the others.",
+      "tags": [
+        "join",
+        "multi-join",
+        "where",
+        "null",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "title",
+          "return_date"
+        ],
+        "rows": [
+          [
+            "Marco Rossi",
+            "Deep Current",
+            "2024-06-30"
+          ],
+          [
+            "Clara Duarte",
+            "Folk Tales of the North",
+            "2024-06-01"
+          ],
+          [
+            "Aisha Khan",
+            "Monsoon Letters",
+            "2024-05-14"
+          ],
+          [
+            "Lena Fischer",
+            "River of Ash",
+            "2024-05-01"
+          ],
+          [
+            "Clara Duarte",
+            "Cactus Moon",
+            "2024-04-02"
+          ],
+          [
+            "Yuki Tanaka",
+            "The Winter Ledger",
+            "2024-03-25"
+          ],
+          [
+            "Marco Rossi",
+            "The Salt Road",
+            "2024-03-15"
+          ],
+          [
+            "Felix Braun",
+            "Glass Cities",
+            "2024-02-12"
+          ],
+          [
+            "Nora Adeyemi",
+            "The Salt Road",
+            "2024-02-01"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "jn-42",
+      "prompt": "Produce a full lending report: every book's title, the name of each member who borrowed it as member_name, and its author's name as author_name. Books never loaned and books without a known author must still appear (with NULLs). Order by title (A→Z), then by member_name (A→Z). Return columns: title, member_name, author_name.",
+      "difficulty": "hard",
+      "hints": [
+        "Chain LEFT JOINs from books through loans to members, plus one more LEFT JOIN to authors.",
+        "Every join must be LEFT so no book disappears; alias the two name columns.",
+        "… LEFT JOIN loans l ON l.book_id = b.id LEFT JOIN members m ON l.member_id = m.id LEFT JOIN authors a ON b.author_id = a.id ORDER BY b.title ASC, m.name ASC"
+      ],
+      "referenceSolution": "SELECT b.title, m.name AS member_name, a.name AS author_name FROM books b LEFT JOIN loans l ON l.book_id = b.id LEFT JOIN members m ON l.member_id = m.id LEFT JOIN authors a ON b.author_id = a.id ORDER BY b.title ASC, m.name ASC",
+      "explanation": "Four tables, all outer-joined: the row count is driven by books × their loans, and both nullable relationships surface as NULL columns instead of lost rows.",
+      "tags": [
+        "join",
+        "left-join",
+        "multi-join",
+        "null",
+        "alias",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "member_name",
+          "author_name"
+        ],
+        "rows": [
+          [
+            "Cactus Moon",
+            "Clara Duarte",
+            "Sofia Reyes"
+          ],
+          [
+            "Deep Current",
+            "Marco Rossi",
+            "Sofia Reyes"
+          ],
+          [
+            "Deep Current",
+            "Nora Adeyemi",
+            "Sofia Reyes"
+          ],
+          [
+            "Folk Tales of the North",
+            "Clara Duarte",
+            null
+          ],
+          [
+            "Folk Tales of the North",
+            "Felix Braun",
+            null
+          ],
+          [
+            "Glass Cities",
+            "Felix Braun",
+            "Liam Byrne"
+          ],
+          [
+            "Glass Cities",
+            "Yuki Tanaka",
+            "Liam Byrne"
+          ],
+          [
+            "Iron Harvest",
+            "Aisha Khan",
+            "Anton Weiss"
+          ],
+          [
+            "Iron Harvest",
+            "Lena Fischer",
+            "Anton Weiss"
+          ],
+          [
+            "Monsoon Letters",
+            "Aisha Khan",
+            "Priya Nair"
+          ],
+          [
+            "Proverbs and Riddles",
+            null,
+            null
+          ],
+          [
+            "Quiet Orbit",
+            null,
+            "Liam Byrne"
+          ],
+          [
+            "River of Ash",
+            "Lena Fischer",
+            "Maya Okafor"
+          ],
+          [
+            "Songs of the Steppe",
+            null,
+            "Elena Volkova"
+          ],
+          [
+            "The Salt Road",
+            "Marco Rossi",
+            "Maya Okafor"
+          ],
+          [
+            "The Salt Road",
+            "Nora Adeyemi",
+            "Maya Okafor"
+          ],
+          [
+            "The Winter Ledger",
+            "Yuki Tanaka",
+            "Elena Volkova"
+          ]
+        ],
+        "orderMatters": true
+      }
+    }
+  ]
+}

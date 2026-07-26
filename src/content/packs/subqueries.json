@@ -1,0 +1,1508 @@
+{
+  "id": "subqueries",
+  "title": "Subqueries",
+  "version": 1,
+  "tier": "pro",
+  "schema": {
+    "tables": [
+      {
+        "name": "departments",
+        "createSql": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, building TEXT NOT NULL, budget INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO departments VALUES (1, 'Computer Science', 'Turing Hall', 500000)",
+          "INSERT INTO departments VALUES (2, 'Mathematics', 'Gauss Hall', 320000)",
+          "INSERT INTO departments VALUES (3, 'Physics', 'Curie Hall', 450000)",
+          "INSERT INTO departments VALUES (4, 'History', 'Herodotus Hall', 150000)",
+          "INSERT INTO departments VALUES (5, 'Philosophy', 'Plato Hall', 90000)"
+        ]
+      },
+      {
+        "name": "students",
+        "createSql": "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept_id INTEGER NOT NULL, year INTEGER NOT NULL, gpa REAL NOT NULL, mentor_id INTEGER)",
+        "seedSql": [
+          "INSERT INTO students VALUES (1, 'Aiko Tanaka', 1, 3, 3.9, NULL)",
+          "INSERT INTO students VALUES (2, 'Ben Ortiz', 1, 2, 3.4, 1)",
+          "INSERT INTO students VALUES (3, 'Carla Mendes', 2, 4, 3.7, NULL)",
+          "INSERT INTO students VALUES (4, 'Dmitri Volkov', 2, 1, 2.9, 3)",
+          "INSERT INTO students VALUES (5, 'Elif Demir', 3, 3, 3.2, NULL)",
+          "INSERT INTO students VALUES (6, 'Femi Adeyemi', 3, 2, 2.5, 5)",
+          "INSERT INTO students VALUES (7, 'Greta Lindqvist', 4, 4, 3.8, NULL)",
+          "INSERT INTO students VALUES (8, 'Hassan Farouk', 4, 1, 2.7, 7)",
+          "INSERT INTO students VALUES (9, 'Ines Rousseau', 1, 4, 3.5, 1)",
+          "INSERT INTO students VALUES (10, 'Jonas Weber', 2, 2, 2.2, NULL)",
+          "INSERT INTO students VALUES (11, 'Keiko Yamada', 3, 1, 3.0, 5)",
+          "INSERT INTO students VALUES (12, 'Liam Burke', 1, 1, 2.4, 2)"
+        ]
+      },
+      {
+        "name": "courses",
+        "createSql": "CREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, dept_id INTEGER NOT NULL, credits INTEGER NOT NULL, capacity INTEGER NOT NULL)",
+        "seedSql": [
+          "INSERT INTO courses VALUES (1, 'Databases', 1, 4, 40)",
+          "INSERT INTO courses VALUES (2, 'Algorithms', 1, 4, 35)",
+          "INSERT INTO courses VALUES (3, 'Operating Systems', 1, 3, 30)",
+          "INSERT INTO courses VALUES (4, 'Linear Algebra', 2, 3, 50)",
+          "INSERT INTO courses VALUES (5, 'Real Analysis', 2, 4, 25)",
+          "INSERT INTO courses VALUES (6, 'Quantum Mechanics', 3, 4, 20)",
+          "INSERT INTO courses VALUES (7, 'Thermodynamics', 3, 3, 30)",
+          "INSERT INTO courses VALUES (8, 'World History', 4, 2, 60)",
+          "INSERT INTO courses VALUES (9, 'Ancient Rome', 4, 3, 45)",
+          "INSERT INTO courses VALUES (10, 'Ethics', 5, 2, 40)"
+        ]
+      },
+      {
+        "name": "enrollments",
+        "createSql": "CREATE TABLE enrollments (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, course_id INTEGER NOT NULL, grade REAL, semester TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO enrollments VALUES (1, 1, 1, 3.7, '2024-fall')",
+          "INSERT INTO enrollments VALUES (2, 1, 2, 3.9, '2024-fall')",
+          "INSERT INTO enrollments VALUES (3, 2, 1, 3.2, '2024-fall')",
+          "INSERT INTO enrollments VALUES (4, 2, 3, NULL, '2025-spring')",
+          "INSERT INTO enrollments VALUES (5, 3, 4, 3.8, '2024-fall')",
+          "INSERT INTO enrollments VALUES (6, 3, 5, 3.6, '2025-spring')",
+          "INSERT INTO enrollments VALUES (7, 4, 4, 2.9, '2024-fall')",
+          "INSERT INTO enrollments VALUES (8, 5, 6, 3.4, '2024-fall')",
+          "INSERT INTO enrollments VALUES (9, 5, 7, NULL, '2025-spring')",
+          "INSERT INTO enrollments VALUES (10, 6, 7, 2.6, '2024-fall')",
+          "INSERT INTO enrollments VALUES (11, 7, 8, 3.9, '2024-fall')",
+          "INSERT INTO enrollments VALUES (12, 7, 9, 3.7, '2025-spring')",
+          "INSERT INTO enrollments VALUES (13, 8, 8, 2.8, '2024-fall')",
+          "INSERT INTO enrollments VALUES (14, 9, 2, 3.5, '2025-spring')",
+          "INSERT INTO enrollments VALUES (15, 11, 6, 3.1, '2025-spring')",
+          "INSERT INTO enrollments VALUES (16, 9, 1, 3.3, '2024-fall')"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "sq-01",
+      "prompt": "Show the name and gpa of the student with the highest GPA. Use a subquery — don't hardcode the value.",
+      "difficulty": "easy",
+      "hints": [
+        "A subquery in WHERE can compute a single value to compare against.",
+        "MAX(gpa) in a subquery gives the highest GPA; compare gpa to it with =.",
+        "WHERE gpa = (SELECT MAX(gpa) FROM students)"
+      ],
+      "referenceSolution": "SELECT name, gpa FROM students WHERE gpa = (SELECT MAX(gpa) FROM students)",
+      "explanation": "A scalar subquery returns exactly one value, so it can sit anywhere a literal could — here on the right side of =.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-02",
+      "prompt": "List the name and gpa of students whose GPA is above the average GPA of all students, highest GPA first.",
+      "difficulty": "easy",
+      "hints": [
+        "Compare each row's gpa against a value the database computes for you.",
+        "The subquery is (SELECT AVG(gpa) FROM students); sort with ORDER BY gpa DESC.",
+        "WHERE gpa > (SELECT AVG(gpa) FROM students) ORDER BY gpa DESC"
+      ],
+      "referenceSolution": "SELECT name, gpa FROM students WHERE gpa > (SELECT AVG(gpa) FROM students) ORDER BY gpa DESC",
+      "explanation": "The subquery runs once, produces one number (the overall average), and every row is compared against it — the classic above-average pattern.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9
+          ],
+          [
+            "Greta Lindqvist",
+            3.8
+          ],
+          [
+            "Carla Mendes",
+            3.7
+          ],
+          [
+            "Ines Rousseau",
+            3.5
+          ],
+          [
+            "Ben Ortiz",
+            3.4
+          ],
+          [
+            "Elif Demir",
+            3.2
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sq-03",
+      "prompt": "Show the titles of all courses offered by the 'Computer Science' department. Look the department up by name with a subquery, not by its id.",
+      "difficulty": "easy",
+      "hints": [
+        "First find the department's id from its name, then filter courses by it.",
+        "The lookup is (SELECT id FROM departments WHERE name = 'Computer Science').",
+        "WHERE dept_id = (SELECT id FROM departments WHERE name = 'Computer Science')"
+      ],
+      "referenceSolution": "SELECT title FROM courses WHERE dept_id = (SELECT id FROM departments WHERE name = 'Computer Science')",
+      "explanation": "A scalar subquery is a clean way to translate a human-readable key (the name) into the id the filtering column needs.",
+      "tags": [
+        "subquery",
+        "scalar-subquery"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Databases"
+          ],
+          [
+            "Algorithms"
+          ],
+          [
+            "Operating Systems"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-04",
+      "prompt": "List the names of students who are enrolled in at least one course.",
+      "difficulty": "easy",
+      "hints": [
+        "The enrollments table knows which student ids appear in enrollments.",
+        "IN tests membership against a subquery's result set.",
+        "WHERE id IN (SELECT student_id FROM enrollments)"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE id IN (SELECT student_id FROM enrollments)",
+      "explanation": "IN (SELECT …) keeps rows whose value appears anywhere in the subquery's result — a multi-row subquery, unlike the scalar kind.",
+      "tags": [
+        "subquery",
+        "in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka"
+          ],
+          [
+            "Ben Ortiz"
+          ],
+          [
+            "Carla Mendes"
+          ],
+          [
+            "Dmitri Volkov"
+          ],
+          [
+            "Elif Demir"
+          ],
+          [
+            "Femi Adeyemi"
+          ],
+          [
+            "Greta Lindqvist"
+          ],
+          [
+            "Hassan Farouk"
+          ],
+          [
+            "Ines Rousseau"
+          ],
+          [
+            "Keiko Yamada"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-05",
+      "prompt": "Show the title and credits of courses whose credits are above the average credits across all courses.",
+      "difficulty": "medium",
+      "hints": [
+        "Same above-average pattern as with GPAs, but on the courses table.",
+        "Compute AVG(credits) in a subquery.",
+        "WHERE credits > (SELECT AVG(credits) FROM courses)"
+      ],
+      "referenceSolution": "SELECT title, credits FROM courses WHERE credits > (SELECT AVG(credits) FROM courses)",
+      "explanation": "You cannot write WHERE credits > AVG(credits) directly — aggregates aren't allowed in WHERE. A scalar subquery is the standard workaround.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "credits"
+        ],
+        "rows": [
+          [
+            "Databases",
+            4
+          ],
+          [
+            "Algorithms",
+            4
+          ],
+          [
+            "Real Analysis",
+            4
+          ],
+          [
+            "Quantum Mechanics",
+            4
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-06",
+      "prompt": "List the names of students who are NOT enrolled in any course.",
+      "difficulty": "easy",
+      "hints": [
+        "Invert the membership test from the previous pattern.",
+        "NOT IN excludes ids that appear in the subquery.",
+        "WHERE id NOT IN (SELECT student_id FROM enrollments)"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE id NOT IN (SELECT student_id FROM enrollments)",
+      "explanation": "NOT IN works safely here because enrollments.student_id is never NULL — when the subquery can return NULLs, NOT IN behaves very differently (next up!).",
+      "tags": [
+        "subquery",
+        "not-in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Jonas Weber"
+          ],
+          [
+            "Liam Burke"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-07",
+      "prompt": "List the names of students who are not the mentor of any other student. Careful: mentor_id contains NULLs, so a plain NOT IN (SELECT mentor_id FROM students) returns zero rows — filter the NULLs out inside the subquery.",
+      "difficulty": "hard",
+      "hints": [
+        "If the NOT IN list contains a NULL, the comparison is never TRUE for any row — the whole query returns nothing.",
+        "Add a WHERE mentor_id IS NOT NULL guard inside the subquery.",
+        "WHERE id NOT IN (SELECT mentor_id FROM students WHERE mentor_id IS NOT NULL)"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE id NOT IN (SELECT mentor_id FROM students WHERE mentor_id IS NOT NULL)",
+      "explanation": "x NOT IN (a, b, NULL) expands to x <> a AND x <> b AND x <> NULL, and x <> NULL is unknown — so the condition can never be TRUE. Always guard NOT IN subqueries against NULLs.",
+      "tags": [
+        "subquery",
+        "not-in",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Dmitri Volkov"
+          ],
+          [
+            "Femi Adeyemi"
+          ],
+          [
+            "Hassan Farouk"
+          ],
+          [
+            "Ines Rousseau"
+          ],
+          [
+            "Jonas Weber"
+          ],
+          [
+            "Keiko Yamada"
+          ],
+          [
+            "Liam Burke"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-08",
+      "prompt": "List the names of students who are enrolled in at least one 4-credit course. Use one subquery nested inside another.",
+      "difficulty": "medium",
+      "hints": [
+        "Work inside-out: which courses have 4 credits, then which students enrolled in them.",
+        "Nest an IN inside an IN: enrollments filtered by a courses subquery.",
+        "WHERE id IN (SELECT student_id FROM enrollments WHERE course_id IN (SELECT id FROM courses WHERE credits = 4))"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE id IN (SELECT student_id FROM enrollments WHERE course_id IN (SELECT id FROM courses WHERE credits = 4))",
+      "explanation": "Subqueries nest to any depth. Reading (and writing) them inside-out — courses first, then enrollments, then students — keeps the logic manageable.",
+      "tags": [
+        "subquery",
+        "in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka"
+          ],
+          [
+            "Ben Ortiz"
+          ],
+          [
+            "Carla Mendes"
+          ],
+          [
+            "Elif Demir"
+          ],
+          [
+            "Ines Rousseau"
+          ],
+          [
+            "Keiko Yamada"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-09",
+      "prompt": "Show the names of departments that have at least one student. Use EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "EXISTS asks: does the subquery return any row at all for this outer row?",
+        "The subquery must reference the outer department's id — that makes it correlated.",
+        "WHERE EXISTS (SELECT 1 FROM students s WHERE s.dept_id = d.id)"
+      ],
+      "referenceSolution": "SELECT d.name FROM departments d WHERE EXISTS (SELECT 1 FROM students s WHERE s.dept_id = d.id)",
+      "explanation": "EXISTS is TRUE as soon as the correlated subquery finds one matching row — what the subquery SELECTs doesn't matter, so SELECT 1 is idiomatic.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Computer Science"
+          ],
+          [
+            "Mathematics"
+          ],
+          [
+            "Physics"
+          ],
+          [
+            "History"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-10",
+      "prompt": "Show the titles of courses that have at least one enrollment. Use EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "For each course, check whether any enrollment row points at it.",
+        "Correlate on course id: e.course_id = c.id.",
+        "WHERE EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)"
+      ],
+      "referenceSolution": "SELECT c.title FROM courses c WHERE EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)",
+      "explanation": "Unlike a join, EXISTS never duplicates the outer row — a course with three enrollments still appears exactly once.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Databases"
+          ],
+          [
+            "Algorithms"
+          ],
+          [
+            "Operating Systems"
+          ],
+          [
+            "Linear Algebra"
+          ],
+          [
+            "Real Analysis"
+          ],
+          [
+            "Quantum Mechanics"
+          ],
+          [
+            "Thermodynamics"
+          ],
+          [
+            "World History"
+          ],
+          [
+            "Ancient Rome"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-11",
+      "prompt": "Show the title of every course that has NO enrollments. Use NOT EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "Negate the EXISTS test from the previous question.",
+        "NOT EXISTS is TRUE when the correlated subquery finds nothing.",
+        "WHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)"
+      ],
+      "referenceSolution": "SELECT c.title FROM courses c WHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)",
+      "explanation": "NOT EXISTS is the safest way to express 'has no matching rows' — unlike NOT IN, it is completely immune to NULLs in the subquery.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Ethics"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-12",
+      "prompt": "Show the name and building of every department that has no students at all.",
+      "difficulty": "medium",
+      "hints": [
+        "Same NOT EXISTS shape, correlating departments to students this time.",
+        "The subquery checks s.dept_id = d.id.",
+        "WHERE NOT EXISTS (SELECT 1 FROM students s WHERE s.dept_id = d.id)"
+      ],
+      "referenceSolution": "SELECT d.name, d.building FROM departments d WHERE NOT EXISTS (SELECT 1 FROM students s WHERE s.dept_id = d.id)",
+      "explanation": "An inner join from departments to students would silently drop student-less departments — NOT EXISTS is how you find exactly those rows.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "building"
+        ],
+        "rows": [
+          [
+            "Philosophy",
+            "Plato Hall"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-13",
+      "prompt": "List the name, gpa and dept_id of students whose GPA is above the average GPA of their OWN department (not the overall average).",
+      "difficulty": "hard",
+      "hints": [
+        "The subquery's average must be recomputed per department — it needs to see the outer row.",
+        "Give the outer table an alias and reference it inside: WHERE s2.dept_id = s.dept_id.",
+        "WHERE s.gpa > (SELECT AVG(s2.gpa) FROM students s2 WHERE s2.dept_id = s.dept_id)"
+      ],
+      "referenceSolution": "SELECT s.name, s.gpa, s.dept_id FROM students s WHERE s.gpa > (SELECT AVG(s2.gpa) FROM students s2 WHERE s2.dept_id = s.dept_id)",
+      "explanation": "A correlated subquery re-evaluates for every outer row, so each student is compared against their own department's average — a different (and larger) set than the global comparison.",
+      "tags": [
+        "subquery",
+        "correlated",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa",
+          "dept_id"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9,
+            1
+          ],
+          [
+            "Ben Ortiz",
+            3.4,
+            1
+          ],
+          [
+            "Carla Mendes",
+            3.7,
+            2
+          ],
+          [
+            "Elif Demir",
+            3.2,
+            3
+          ],
+          [
+            "Greta Lindqvist",
+            3.8,
+            4
+          ],
+          [
+            "Ines Rousseau",
+            3.5,
+            1
+          ],
+          [
+            "Keiko Yamada",
+            3,
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-14",
+      "prompt": "For every department, show its name and the number of students in it, in a column called student_count. Departments with no students must show 0. Use a subquery in the SELECT list, not a join.",
+      "difficulty": "hard",
+      "hints": [
+        "A scalar subquery can appear in the SELECT list and computes once per outer row.",
+        "COUNT(*) over students correlated on dept_id gives each department's headcount — and COUNT returns 0 for no matches.",
+        "SELECT d.name, (SELECT COUNT(*) FROM students s WHERE s.dept_id = d.id) AS student_count FROM departments d"
+      ],
+      "referenceSolution": "SELECT d.name, (SELECT COUNT(*) FROM students s WHERE s.dept_id = d.id) AS student_count FROM departments d",
+      "explanation": "A correlated subquery in the SELECT list acts like a computed column. Because COUNT of an empty set is 0 (not NULL), empty departments appear with 0 — something an inner join would lose.",
+      "tags": [
+        "subquery",
+        "correlated",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "student_count"
+        ],
+        "rows": [
+          [
+            "Computer Science",
+            4
+          ],
+          [
+            "Mathematics",
+            3
+          ],
+          [
+            "Physics",
+            3
+          ],
+          [
+            "History",
+            2
+          ],
+          [
+            "Philosophy",
+            0
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-15",
+      "prompt": "Show each student's name, gpa, and a column diff_from_avg: their GPA minus the overall average GPA, rounded to 2 decimal places.",
+      "difficulty": "medium",
+      "hints": [
+        "The overall average comes from a scalar subquery inside the expression.",
+        "Wrap the whole difference in ROUND(…, 2) and alias it.",
+        "SELECT name, gpa, ROUND(gpa - (SELECT AVG(gpa) FROM students), 2) AS diff_from_avg …"
+      ],
+      "referenceSolution": "SELECT name, gpa, ROUND(gpa - (SELECT AVG(gpa) FROM students), 2) AS diff_from_avg FROM students",
+      "explanation": "A non-correlated scalar subquery in the SELECT list is computed once and reused for every row — perfect for comparing each row against a global statistic.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa",
+          "diff_from_avg"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9,
+            0.8
+          ],
+          [
+            "Ben Ortiz",
+            3.4,
+            0.3
+          ],
+          [
+            "Carla Mendes",
+            3.7,
+            0.6
+          ],
+          [
+            "Dmitri Volkov",
+            2.9,
+            -0.2
+          ],
+          [
+            "Elif Demir",
+            3.2,
+            0.1
+          ],
+          [
+            "Femi Adeyemi",
+            2.5,
+            -0.6
+          ],
+          [
+            "Greta Lindqvist",
+            3.8,
+            0.7
+          ],
+          [
+            "Hassan Farouk",
+            2.7,
+            -0.4
+          ],
+          [
+            "Ines Rousseau",
+            3.5,
+            0.4
+          ],
+          [
+            "Jonas Weber",
+            2.2,
+            -0.9
+          ],
+          [
+            "Keiko Yamada",
+            3,
+            -0.1
+          ],
+          [
+            "Liam Burke",
+            2.4,
+            -0.7
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-16",
+      "prompt": "Using a derived table that counts enrollments per student, show student_id and enrollment_count for students with 2 or more enrollments.",
+      "difficulty": "medium",
+      "hints": [
+        "A subquery in FROM acts like a temporary table — give it an alias.",
+        "Inside: GROUP BY student_id with COUNT(*) AS enrollment_count. Outside: filter on that count.",
+        "FROM (SELECT student_id, COUNT(*) AS enrollment_count FROM enrollments GROUP BY student_id) AS t WHERE enrollment_count >= 2"
+      ],
+      "referenceSolution": "SELECT student_id, enrollment_count FROM (SELECT student_id, COUNT(*) AS enrollment_count FROM enrollments GROUP BY student_id) AS t WHERE enrollment_count >= 2",
+      "explanation": "A derived table wraps a grouped result so the outer query can treat aggregated values like ordinary columns — an alternative to HAVING that scales to more complex pipelines.",
+      "tags": [
+        "subquery",
+        "derived-table",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "student_id",
+          "enrollment_count"
+        ],
+        "rows": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            9,
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-17",
+      "prompt": "Compute the average of the per-department average GPAs, in a single column called avg_of_dept_avgs, rounded to 2 decimal places. (Only departments that have students contribute.)",
+      "difficulty": "hard",
+      "hints": [
+        "You can't nest AVG(AVG(…)) directly — first materialize the per-department averages.",
+        "Put the GROUP BY dept_id query in FROM, then aggregate over it.",
+        "SELECT ROUND(AVG(dept_avg), 2) AS avg_of_dept_avgs FROM (SELECT AVG(gpa) AS dept_avg FROM students GROUP BY dept_id) AS t"
+      ],
+      "referenceSolution": "SELECT ROUND(AVG(dept_avg), 2) AS avg_of_dept_avgs FROM (SELECT AVG(gpa) AS dept_avg FROM students GROUP BY dept_id) AS t",
+      "explanation": "Aggregating an aggregate requires two stages: the derived table computes the inner level, and the outer query aggregates its rows. Note this differs from the plain overall average, which weights by student count.",
+      "tags": [
+        "subquery",
+        "derived-table",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "avg_of_dept_avgs"
+        ],
+        "rows": [
+          [
+            3.1
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-18",
+      "prompt": "Rewrite the above-average-GPA query using a CTE: define a CTE named stats holding the average GPA in a column avg_gpa, then list the name and gpa of students above it.",
+      "difficulty": "medium",
+      "hints": [
+        "WITH name AS (SELECT …) defines a CTE you can reference below.",
+        "stats holds one row; pull its value with a scalar subquery: (SELECT avg_gpa FROM stats).",
+        "WITH stats AS (SELECT AVG(gpa) AS avg_gpa FROM students) SELECT name, gpa FROM students WHERE gpa > (SELECT avg_gpa FROM stats)"
+      ],
+      "referenceSolution": "WITH stats AS (SELECT AVG(gpa) AS avg_gpa FROM students) SELECT name, gpa FROM students WHERE gpa > (SELECT avg_gpa FROM stats)",
+      "explanation": "A CTE gives a subquery a name up front, so complex logic reads top-down instead of inside-out. SQLite fully supports WITH.",
+      "tags": [
+        "subquery",
+        "cte",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9
+          ],
+          [
+            "Ben Ortiz",
+            3.4
+          ],
+          [
+            "Carla Mendes",
+            3.7
+          ],
+          [
+            "Elif Demir",
+            3.2
+          ],
+          [
+            "Greta Lindqvist",
+            3.8
+          ],
+          [
+            "Ines Rousseau",
+            3.5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-19",
+      "prompt": "Using a CTE named course_counts (course_id, enroll_count) that counts enrollments per course, show the course_id and enroll_count of the course(s) with the MOST enrollments.",
+      "difficulty": "hard",
+      "hints": [
+        "The big win of a CTE: you can reference it twice — once in FROM and once in a subquery.",
+        "Compare each count to (SELECT MAX(enroll_count) FROM course_counts).",
+        "WITH course_counts AS (SELECT course_id, COUNT(*) AS enroll_count FROM enrollments GROUP BY course_id) SELECT course_id, enroll_count FROM course_counts WHERE enroll_count = (SELECT MAX(enroll_count) FROM course_counts)"
+      ],
+      "referenceSolution": "WITH course_counts AS (SELECT course_id, COUNT(*) AS enroll_count FROM enrollments GROUP BY course_id) SELECT course_id, enroll_count FROM course_counts WHERE enroll_count = (SELECT MAX(enroll_count) FROM course_counts)",
+      "explanation": "Referencing the same derived result twice is clumsy with inline subqueries but trivial with a CTE — define once, use in both the FROM clause and the scalar comparison.",
+      "tags": [
+        "subquery",
+        "cte",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "course_id",
+          "enroll_count"
+        ],
+        "rows": [
+          [
+            1,
+            3
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-20",
+      "prompt": "List the names of students who have at least one enrollment still in progress (grade IS NULL). Use EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "EXISTS subqueries can carry extra conditions beyond the correlation.",
+        "Add AND e.grade IS NULL inside the subquery.",
+        "WHERE EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.grade IS NULL)"
+      ],
+      "referenceSolution": "SELECT s.name FROM students s WHERE EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.grade IS NULL)",
+      "explanation": "The correlated subquery can filter on anything — here it only 'finds' rows where the grade is missing, so EXISTS flags exactly the students with in-progress courses.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Ben Ortiz"
+          ],
+          [
+            "Elif Demir"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-21",
+      "prompt": "Show every student's name and their average grade across their enrollments, rounded to 2 decimals, in a column called avg_grade. Students with no graded enrollments should show NULL. Use a subquery in the SELECT list.",
+      "difficulty": "hard",
+      "hints": [
+        "A correlated scalar subquery computes the per-student average.",
+        "AVG ignores NULL grades; if a student has no rows at all the subquery returns NULL.",
+        "SELECT s.name, ROUND((SELECT AVG(e.grade) FROM enrollments e WHERE e.student_id = s.id), 2) AS avg_grade FROM students s"
+      ],
+      "referenceSolution": "SELECT s.name, ROUND((SELECT AVG(e.grade) FROM enrollments e WHERE e.student_id = s.id), 2) AS avg_grade FROM students s",
+      "explanation": "When a scalar subquery finds no rows it yields NULL, and AVG skips NULL grades — so unenrolled students get NULL while everyone else gets a real average.",
+      "tags": [
+        "subquery",
+        "correlated",
+        "scalar-subquery",
+        "aggregate",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "avg_grade"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.8
+          ],
+          [
+            "Ben Ortiz",
+            3.2
+          ],
+          [
+            "Carla Mendes",
+            3.7
+          ],
+          [
+            "Dmitri Volkov",
+            2.9
+          ],
+          [
+            "Elif Demir",
+            3.4
+          ],
+          [
+            "Femi Adeyemi",
+            2.6
+          ],
+          [
+            "Greta Lindqvist",
+            3.8
+          ],
+          [
+            "Hassan Farouk",
+            2.8
+          ],
+          [
+            "Ines Rousseau",
+            3.4
+          ],
+          [
+            "Jonas Weber",
+            null
+          ],
+          [
+            "Keiko Yamada",
+            3.1
+          ],
+          [
+            "Liam Burke",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-22",
+      "prompt": "Show the title and capacity of courses whose capacity is below the average capacity of all courses.",
+      "difficulty": "easy",
+      "hints": [
+        "The below-average twin of the pattern you've seen: compare against a scalar subquery.",
+        "AVG(capacity) in a subquery, compared with <.",
+        "WHERE capacity < (SELECT AVG(capacity) FROM courses)"
+      ],
+      "referenceSolution": "SELECT title, capacity FROM courses WHERE capacity < (SELECT AVG(capacity) FROM courses)",
+      "explanation": "Above- and below-average filters are symmetric: the same scalar subquery, just a flipped comparison operator.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "capacity"
+        ],
+        "rows": [
+          [
+            "Algorithms",
+            35
+          ],
+          [
+            "Operating Systems",
+            30
+          ],
+          [
+            "Real Analysis",
+            25
+          ],
+          [
+            "Quantum Mechanics",
+            20
+          ],
+          [
+            "Thermodynamics",
+            30
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-23",
+      "prompt": "Show the title, dept_id and capacity of each course that has the largest capacity within its OWN department.",
+      "difficulty": "hard",
+      "hints": [
+        "'Largest within its department' means the max must be computed per department — correlated.",
+        "Compare capacity to a MAX over courses with the same dept_id.",
+        "WHERE c.capacity = (SELECT MAX(c2.capacity) FROM courses c2 WHERE c2.dept_id = c.dept_id)"
+      ],
+      "referenceSolution": "SELECT c.title, c.dept_id, c.capacity FROM courses c WHERE c.capacity = (SELECT MAX(c2.capacity) FROM courses c2 WHERE c2.dept_id = c.dept_id)",
+      "explanation": "This is the group-wise maximum pattern: a correlated subquery recomputes MAX per department, keeping only the row(s) that reach it.",
+      "tags": [
+        "subquery",
+        "correlated",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title",
+          "dept_id",
+          "capacity"
+        ],
+        "rows": [
+          [
+            "Databases",
+            1,
+            40
+          ],
+          [
+            "Linear Algebra",
+            2,
+            50
+          ],
+          [
+            "Thermodynamics",
+            3,
+            30
+          ],
+          [
+            "World History",
+            4,
+            60
+          ],
+          [
+            "Ethics",
+            5,
+            40
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-24",
+      "prompt": "List the names of students who belong to a department with a budget above 300000.",
+      "difficulty": "medium",
+      "hints": [
+        "First find the qualifying department ids, then test membership.",
+        "The subquery returns multiple ids, so use IN rather than =.",
+        "WHERE dept_id IN (SELECT id FROM departments WHERE budget > 300000)"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE dept_id IN (SELECT id FROM departments WHERE budget > 300000)",
+      "explanation": "Use = only when the subquery is guaranteed to return one row; a filter like budget > 300000 can match several departments, so IN is the right operator.",
+      "tags": [
+        "subquery",
+        "in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka"
+          ],
+          [
+            "Ben Ortiz"
+          ],
+          [
+            "Carla Mendes"
+          ],
+          [
+            "Dmitri Volkov"
+          ],
+          [
+            "Elif Demir"
+          ],
+          [
+            "Femi Adeyemi"
+          ],
+          [
+            "Ines Rousseau"
+          ],
+          [
+            "Jonas Weber"
+          ],
+          [
+            "Keiko Yamada"
+          ],
+          [
+            "Liam Burke"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-25",
+      "prompt": "List the names of students enrolled in at least one course offered by the department with the LARGEST budget. Use only subqueries (no joins).",
+      "difficulty": "hard",
+      "hints": [
+        "Chain it inside-out: max budget → that department's id → its courses → enrollments in them → students.",
+        "The department lookup is dept_id = (SELECT id FROM departments WHERE budget = (SELECT MAX(budget) FROM departments)).",
+        "WHERE id IN (SELECT student_id FROM enrollments WHERE course_id IN (SELECT id FROM courses WHERE dept_id = (SELECT id FROM departments WHERE budget = (SELECT MAX(budget) FROM departments))))"
+      ],
+      "referenceSolution": "SELECT name FROM students WHERE id IN (SELECT student_id FROM enrollments WHERE course_id IN (SELECT id FROM courses WHERE dept_id = (SELECT id FROM departments WHERE budget = (SELECT MAX(budget) FROM departments))))",
+      "explanation": "Deeply nested subqueries mirror how you'd reason through the question step by step — each level answers one sub-question and feeds the next.",
+      "tags": [
+        "subquery",
+        "in",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka"
+          ],
+          [
+            "Ben Ortiz"
+          ],
+          [
+            "Ines Rousseau"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-26",
+      "prompt": "Show the names of departments that offer at least one 4-credit course. Use EXISTS.",
+      "difficulty": "medium",
+      "hints": [
+        "Correlate departments to courses, with an extra credits condition.",
+        "The subquery needs both c.dept_id = d.id AND c.credits = 4.",
+        "WHERE EXISTS (SELECT 1 FROM courses c WHERE c.dept_id = d.id AND c.credits = 4)"
+      ],
+      "referenceSolution": "SELECT d.name FROM departments d WHERE EXISTS (SELECT 1 FROM courses c WHERE c.dept_id = d.id AND c.credits = 4)",
+      "explanation": "EXISTS with an extra filter answers 'does this department have any course like X?' without duplicating departments that have several such courses.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Computer Science"
+          ],
+          [
+            "Mathematics"
+          ],
+          [
+            "Physics"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-27",
+      "prompt": "List the names of students who have NO enrollment in any 4-credit course (this must include students with no enrollments at all). Use NOT EXISTS.",
+      "difficulty": "hard",
+      "hints": [
+        "For each student, look for a disqualifying enrollment; keep them if none is found.",
+        "Inside the NOT EXISTS, restrict to 4-credit courses with a nested IN.",
+        "WHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.course_id IN (SELECT id FROM courses WHERE credits = 4))"
+      ],
+      "referenceSolution": "SELECT s.name FROM students s WHERE NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.student_id = s.id AND e.course_id IN (SELECT id FROM courses WHERE credits = 4))",
+      "explanation": "A join-based approach would drop students with zero enrollments entirely; NOT EXISTS naturally keeps them, because 'no disqualifying row' is trivially true for them.",
+      "tags": [
+        "subquery",
+        "exists",
+        "correlated",
+        "in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Dmitri Volkov"
+          ],
+          [
+            "Femi Adeyemi"
+          ],
+          [
+            "Greta Lindqvist"
+          ],
+          [
+            "Hassan Farouk"
+          ],
+          [
+            "Jonas Weber"
+          ],
+          [
+            "Liam Burke"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-28",
+      "prompt": "Show course_id and enroll_count for courses whose enrollment count is above the average enrollment count per course (among courses that have enrollments).",
+      "difficulty": "hard",
+      "hints": [
+        "Group enrollments by course, then compare each group's count to the average of all the counts.",
+        "The average of counts needs its own derived table inside the HAVING clause.",
+        "GROUP BY course_id HAVING COUNT(*) > (SELECT AVG(enroll_count) FROM (SELECT COUNT(*) AS enroll_count FROM enrollments GROUP BY course_id) AS t)"
+      ],
+      "referenceSolution": "SELECT course_id, COUNT(*) AS enroll_count FROM enrollments GROUP BY course_id HAVING COUNT(*) > (SELECT AVG(enroll_count) FROM (SELECT COUNT(*) AS enroll_count FROM enrollments GROUP BY course_id) AS t)",
+      "explanation": "Subqueries are allowed in HAVING too. Here the derived table recomputes the per-course counts so their average can serve as the threshold.",
+      "tags": [
+        "subquery",
+        "derived-table",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "course_id",
+          "enroll_count"
+        ],
+        "rows": [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-29",
+      "prompt": "Show the student_id, course_id and grade of the enrollment(s) with the highest grade.",
+      "difficulty": "medium",
+      "hints": [
+        "MAX in a scalar subquery gives the top grade; several rows may tie.",
+        "MAX ignores NULL grades, so in-progress enrollments can't win.",
+        "WHERE grade = (SELECT MAX(grade) FROM enrollments)"
+      ],
+      "referenceSolution": "SELECT student_id, course_id, grade FROM enrollments WHERE grade = (SELECT MAX(grade) FROM enrollments)",
+      "explanation": "Aggregates like MAX skip NULLs, and comparing with = returns every row that ties for the top value — which is usually what you want.",
+      "tags": [
+        "subquery",
+        "scalar-subquery",
+        "aggregate",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "student_id",
+          "course_id",
+          "grade"
+        ],
+        "rows": [
+          [
+            1,
+            2,
+            3.9
+          ],
+          [
+            7,
+            8,
+            3.9
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sq-30",
+      "prompt": "List the titles of courses that at least one 4th-year student is enrolled in, alphabetically by title.",
+      "difficulty": "medium",
+      "hints": [
+        "Inside-out: 4th-year student ids → their course_ids from enrollments → course titles.",
+        "Two nested IN subqueries, then ORDER BY title ASC.",
+        "WHERE id IN (SELECT course_id FROM enrollments WHERE student_id IN (SELECT id FROM students WHERE year = 4)) ORDER BY title ASC"
+      ],
+      "referenceSolution": "SELECT title FROM courses WHERE id IN (SELECT course_id FROM enrollments WHERE student_id IN (SELECT id FROM students WHERE year = 4)) ORDER BY title ASC",
+      "explanation": "IN de-duplicates for free: even if several seniors take the same course, its title appears once, because IN is a membership test rather than a join.",
+      "tags": [
+        "subquery",
+        "in"
+      ],
+      "expectedResult": {
+        "columns": [
+          "title"
+        ],
+        "rows": [
+          [
+            "Algorithms"
+          ],
+          [
+            "Ancient Rome"
+          ],
+          [
+            "Databases"
+          ],
+          [
+            "Linear Algebra"
+          ],
+          [
+            "Real Analysis"
+          ],
+          [
+            "World History"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sq-31",
+      "prompt": "Using a CTE named dept_avg (dept_id, avg_gpa) of per-department average GPAs, list the name and gpa of students whose GPA is above their department's average, highest GPA first.",
+      "difficulty": "hard",
+      "hints": [
+        "The CTE precomputes each department's average once, instead of per outer row.",
+        "Pull the right average with a correlated scalar subquery against the CTE.",
+        "WITH dept_avg AS (SELECT dept_id, AVG(gpa) AS avg_gpa FROM students GROUP BY dept_id) SELECT s.name, s.gpa FROM students s WHERE s.gpa > (SELECT da.avg_gpa FROM dept_avg da WHERE da.dept_id = s.dept_id) ORDER BY s.gpa DESC"
+      ],
+      "referenceSolution": "WITH dept_avg AS (SELECT dept_id, AVG(gpa) AS avg_gpa FROM students GROUP BY dept_id) SELECT s.name, s.gpa FROM students s WHERE s.gpa > (SELECT da.avg_gpa FROM dept_avg da WHERE da.dept_id = s.dept_id) ORDER BY s.gpa DESC",
+      "explanation": "This is sq-13 restructured: the CTE names the intermediate result, and the correlated lookup against it reads much more clearly than recomputing AVG inline for every student.",
+      "tags": [
+        "subquery",
+        "cte",
+        "correlated",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "gpa"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.9
+          ],
+          [
+            "Greta Lindqvist",
+            3.8
+          ],
+          [
+            "Carla Mendes",
+            3.7
+          ],
+          [
+            "Ines Rousseau",
+            3.5
+          ],
+          [
+            "Ben Ortiz",
+            3.4
+          ],
+          [
+            "Elif Demir",
+            3.2
+          ],
+          [
+            "Keiko Yamada",
+            3
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sq-32",
+      "prompt": "Using a CTE of per-student average grades, show the top 3 students by average grade: columns name and avg_grade (rounded to 2 decimals), highest average first, ties broken alphabetically by name. Fetch the name with a scalar subquery, not a join.",
+      "difficulty": "hard",
+      "hints": [
+        "The CTE groups enrollments by student_id and averages the grades.",
+        "Look up each name with (SELECT name FROM students WHERE id = sa.student_id), then ORDER BY avg_grade DESC, name ASC LIMIT 3.",
+        "WITH student_avgs AS (SELECT student_id, ROUND(AVG(grade), 2) AS avg_grade FROM enrollments GROUP BY student_id) SELECT (SELECT name FROM students WHERE id = sa.student_id) AS name, sa.avg_grade FROM student_avgs sa ORDER BY sa.avg_grade DESC, name ASC LIMIT 3"
+      ],
+      "referenceSolution": "WITH student_avgs AS (SELECT student_id, ROUND(AVG(grade), 2) AS avg_grade FROM enrollments GROUP BY student_id) SELECT (SELECT name FROM students WHERE id = sa.student_id) AS name, sa.avg_grade FROM student_avgs sa ORDER BY sa.avg_grade DESC, name ASC LIMIT 3",
+      "explanation": "A capstone combining three subquery forms: a CTE for the aggregation, a correlated scalar subquery in the SELECT list for the name, and a deterministic top-N via ORDER BY with a tie-breaker plus LIMIT.",
+      "tags": [
+        "subquery",
+        "cte",
+        "correlated",
+        "scalar-subquery",
+        "aggregate"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "avg_grade"
+        ],
+        "rows": [
+          [
+            "Aiko Tanaka",
+            3.8
+          ],
+          [
+            "Greta Lindqvist",
+            3.8
+          ],
+          [
+            "Carla Mendes",
+            3.7
+          ]
+        ],
+        "orderMatters": true
+      }
+    }
+  ]
+}

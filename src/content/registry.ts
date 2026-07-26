@@ -7,6 +7,11 @@ import type { ContentPack, Question } from '@/types/content';
 
 const packModules: Record<string, ContentPack> = {
   'select-filtering': require('./packs/select-filtering.json'),
+  joins: require('./packs/joins.json'),
+  aggregations: require('./packs/aggregations.json'),
+  subqueries: require('./packs/subqueries.json'),
+  'window-functions': require('./packs/window-functions.json'),
+  'interview-sets': require('./packs/interview-sets.json'),
 };
 
 /** Display order = authoring order here (free pack first). */
