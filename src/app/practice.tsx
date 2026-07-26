@@ -22,6 +22,7 @@ import {
   toggleBookmark,
 } from '@/db/progress';
 import { judgeQuery, seedScratchDb } from '@/lib/judge';
+import { planStreakNudge } from '@/lib/notifications';
 import { openScratchDb } from '@/lib/scratch-db';
 import { outcomeQuality, updateSrs } from '@/lib/srs';
 import { useAppStore } from '@/store/app-store';
@@ -117,7 +118,10 @@ function PracticeBody({
         quality: outcomeQuality(passed, hintLevel, stats.attempted === 0),
         nowMs: now,
       });
-      if (passed) await markTodayCompleted(db, now);
+      if (passed) {
+        await markTodayCompleted(db, now);
+        planStreakNudge(db); // cancels tonight's nudge — today is done
+      }
 
       setLastRun({
         packId: pack.id,

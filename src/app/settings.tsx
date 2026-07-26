@@ -1,22 +1,44 @@
 /**
- * Settings (§6.10): theme note, notifications toggle placeholder (step 10),
- * restore purchase (step 7 wires expo-iap), reset progress, about/privacy.
+ * Settings (§6.10): appearance note, streak-nudge toggle, restore purchase,
+ * reset progress, about/privacy.
  */
 import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Switch, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
 import { resetAllProgress } from '@/db/progress';
 import { useIsPro } from '@/lib/access';
 import { devTogglePro, restorePro } from '@/lib/iap';
+import {
+  notificationsEnabled,
+  planStreakNudge,
+  setNotificationsEnabled,
+} from '@/lib/notifications';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
   const isPro = useIsPro();
   const [resetDone, setResetDone] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [nudges, setNudges] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    notificationsEnabled(db).then((v) => {
+      if (!cancelled) setNudges(v);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db]);
+
+  async function toggleNudges(on: boolean) {
+    setNudges(on);
+    await setNotificationsEnabled(db, on);
+    if (on) await planStreakNudge(db);
+  }
 
   async function restore() {
     setRestoring(true);
@@ -60,6 +82,16 @@ export default function SettingsScreen() {
           <Text className="mt-1 text-sm text-slate">
             SQLSprint follows your system light/dark setting automatically.
           </Text>
+        </Card>
+
+        <Card>
+          <Text className="text-sm font-bold text-ink">Notifications</Text>
+          <Row className="mt-2 justify-between">
+            <Text className="flex-1 pr-3 text-sm text-slate">
+              Evening reminder when your streak is about to break
+            </Text>
+            <Switch value={nudges ?? true} onValueChange={toggleNudges} disabled={nudges === null} />
+          </Row>
         </Card>
 
         <Card>

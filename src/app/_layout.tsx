@@ -9,6 +9,7 @@ import { syncPacksToDb } from '@/content/loader';
 import { getSetting, migrateDbIfNeeded, setSetting } from '@/db/schema';
 import { initAds } from '@/lib/ads';
 import { registerProPersistence, restorePro } from '@/lib/iap';
+import { planStreakNudge } from '@/lib/notifications';
 import { usePalette } from '@/lib/theme';
 import { useAppStore, type SkillLevel } from '@/store/app-store';
 
@@ -38,6 +39,8 @@ async function initDb(db: SQLiteDatabase) {
   // Best-effort silent restore: re-validates the entitlement against the
   // store in the background; never blocks boot, no-op without the SDK.
   restorePro().catch(() => {});
+  // Plan tonight's streak nudge (no-op when practiced/streakless/disabled).
+  planStreakNudge(db);
 }
 
 export default function RootLayout() {
