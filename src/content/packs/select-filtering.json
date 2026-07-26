@@ -1,0 +1,1850 @@
+{
+  "id": "select-filtering",
+  "title": "SELECT & Filtering",
+  "version": 1,
+  "tier": "free",
+  "schema": {
+    "tables": [
+      {
+        "name": "products",
+        "createSql": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL, rating REAL)",
+        "seedSql": [
+          "INSERT INTO products VALUES (1, 'Laptop Pro 15', 'electronics', 1299.99, 12, 4.6)",
+          "INSERT INTO products VALUES (2, 'Wireless Mouse', 'electronics', 24.5, 150, 4.1)",
+          "INSERT INTO products VALUES (3, 'Mechanical Keyboard', 'electronics', 89.0, 45, 4.4)",
+          "INSERT INTO products VALUES (4, 'Standing Desk', 'furniture', 449.0, 8, 4.2)",
+          "INSERT INTO products VALUES (5, 'Office Chair', 'furniture', 219.99, 20, 3.9)",
+          "INSERT INTO products VALUES (6, 'Desk Lamp', 'furniture', 34.95, 60, NULL)",
+          "INSERT INTO products VALUES (7, 'Notebook Set', 'stationery', 12.0, 300, 4.8)",
+          "INSERT INTO products VALUES (8, 'Gel Pen Pack', 'stationery', 6.5, 500, 4.0)",
+          "INSERT INTO products VALUES (9, 'Monitor 27in', 'electronics', 329.0, 0, 4.5)",
+          "INSERT INTO products VALUES (10, 'USB-C Hub', 'electronics', 39.99, 0, 3.7)",
+          "INSERT INTO products VALUES (11, 'Whiteboard', 'stationery', 55.0, 15, NULL)",
+          "INSERT INTO products VALUES (12, 'Ergonomic Footrest', 'furniture', 42.0, 25, 3.5)"
+        ]
+      },
+      {
+        "name": "customers",
+        "createSql": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL, country TEXT NOT NULL, signup_year INTEGER NOT NULL, referred_by INTEGER)",
+        "seedSql": [
+          "INSERT INTO customers VALUES (1, 'Alice Chen', 'Seattle', 'USA', 2021, NULL)",
+          "INSERT INTO customers VALUES (2, 'Bruno Costa', 'Lisbon', 'Portugal', 2022, 1)",
+          "INSERT INTO customers VALUES (3, 'Chloe Martin', 'Paris', 'France', 2022, NULL)",
+          "INSERT INTO customers VALUES (4, 'Diego Alvarez', 'Madrid', 'Spain', 2023, 2)",
+          "INSERT INTO customers VALUES (5, 'Emma Wilson', 'London', 'UK', 2021, NULL)",
+          "INSERT INTO customers VALUES (6, 'Farid Rahman', 'Dhaka', 'Bangladesh', 2023, 5)",
+          "INSERT INTO customers VALUES (7, 'Grace Kim', 'Seoul', 'South Korea', 2024, 3)",
+          "INSERT INTO customers VALUES (8, 'Hana Sato', 'Tokyo', 'Japan', 2024, NULL)",
+          "INSERT INTO customers VALUES (9, 'Ivan Petrov', 'Sofia', 'Bulgaria', 2023, 1)",
+          "INSERT INTO customers VALUES (10, 'Julia Novak', 'Prague', 'Czechia', 2022, 5)"
+        ]
+      },
+      {
+        "name": "orders",
+        "createSql": "CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL, product_id INTEGER NOT NULL, quantity INTEGER NOT NULL, total REAL NOT NULL, status TEXT NOT NULL, coupon TEXT)",
+        "seedSql": [
+          "INSERT INTO orders VALUES (1, 1, 1, 1, 1299.99, 'delivered', NULL)",
+          "INSERT INTO orders VALUES (2, 2, 7, 3, 36.0, 'delivered', 'WELCOME10')",
+          "INSERT INTO orders VALUES (3, 3, 5, 1, 219.99, 'shipped', NULL)",
+          "INSERT INTO orders VALUES (4, 1, 2, 2, 49.0, 'delivered', NULL)",
+          "INSERT INTO orders VALUES (5, 4, 9, 1, 329.0, 'cancelled', NULL)",
+          "INSERT INTO orders VALUES (6, 5, 3, 1, 89.0, 'delivered', 'SPRING5')",
+          "INSERT INTO orders VALUES (7, 6, 8, 10, 65.0, 'pending', NULL)",
+          "INSERT INTO orders VALUES (8, 7, 4, 1, 449.0, 'shipped', 'WELCOME10')",
+          "INSERT INTO orders VALUES (9, 8, 12, 2, 84.0, 'delivered', NULL)",
+          "INSERT INTO orders VALUES (10, 9, 6, 1, 34.95, 'pending', NULL)",
+          "INSERT INTO orders VALUES (11, 10, 11, 1, 55.0, 'cancelled', 'SPRING5')",
+          "INSERT INTO orders VALUES (12, 5, 7, 5, 60.0, 'delivered', NULL)",
+          "INSERT INTO orders VALUES (13, 2, 10, 1, 39.99, 'shipped', NULL)",
+          "INSERT INTO orders VALUES (14, 3, 8, 2, 13.0, 'delivered', 'WELCOME10')",
+          "INSERT INTO orders VALUES (15, 7, 2, 1, 24.5, 'pending', NULL)"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "sf-01",
+      "prompt": "Show every column for all products.",
+      "difficulty": "easy",
+      "hints": [
+        "SELECT with a wildcard returns every column.",
+        "The wildcard character is *.",
+        "SELECT * FROM products"
+      ],
+      "referenceSolution": "SELECT * FROM products",
+      "explanation": "SELECT * returns every column of every row. It's the simplest possible query — fine for exploring, but in production code you usually list columns explicitly.",
+      "tags": [
+        "select-basics"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "name",
+          "category",
+          "price",
+          "stock",
+          "rating"
+        ],
+        "rows": [
+          [
+            1,
+            "Laptop Pro 15",
+            "electronics",
+            1299.99,
+            12,
+            4.6
+          ],
+          [
+            2,
+            "Wireless Mouse",
+            "electronics",
+            24.5,
+            150,
+            4.1
+          ],
+          [
+            3,
+            "Mechanical Keyboard",
+            "electronics",
+            89,
+            45,
+            4.4
+          ],
+          [
+            4,
+            "Standing Desk",
+            "furniture",
+            449,
+            8,
+            4.2
+          ],
+          [
+            5,
+            "Office Chair",
+            "furniture",
+            219.99,
+            20,
+            3.9
+          ],
+          [
+            6,
+            "Desk Lamp",
+            "furniture",
+            34.95,
+            60,
+            null
+          ],
+          [
+            7,
+            "Notebook Set",
+            "stationery",
+            12,
+            300,
+            4.8
+          ],
+          [
+            8,
+            "Gel Pen Pack",
+            "stationery",
+            6.5,
+            500,
+            4
+          ],
+          [
+            9,
+            "Monitor 27in",
+            "electronics",
+            329,
+            0,
+            4.5
+          ],
+          [
+            10,
+            "USB-C Hub",
+            "electronics",
+            39.99,
+            0,
+            3.7
+          ],
+          [
+            11,
+            "Whiteboard",
+            "stationery",
+            55,
+            15,
+            null
+          ],
+          [
+            12,
+            "Ergonomic Footrest",
+            "furniture",
+            42,
+            25,
+            3.5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-02",
+      "prompt": "List only the name and price of every product.",
+      "difficulty": "easy",
+      "hints": [
+        "List the columns you want after SELECT, separated by commas.",
+        "You need exactly two columns: name and price.",
+        "SELECT name, price FROM products"
+      ],
+      "referenceSolution": "SELECT name, price FROM products",
+      "explanation": "Naming columns explicitly keeps the result focused and stable even if the table gains new columns later.",
+      "tags": [
+        "select-basics",
+        "projection"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            1299.99
+          ],
+          [
+            "Wireless Mouse",
+            24.5
+          ],
+          [
+            "Mechanical Keyboard",
+            89
+          ],
+          [
+            "Standing Desk",
+            449
+          ],
+          [
+            "Office Chair",
+            219.99
+          ],
+          [
+            "Desk Lamp",
+            34.95
+          ],
+          [
+            "Notebook Set",
+            12
+          ],
+          [
+            "Gel Pen Pack",
+            6.5
+          ],
+          [
+            "Monitor 27in",
+            329
+          ],
+          [
+            "USB-C Hub",
+            39.99
+          ],
+          [
+            "Whiteboard",
+            55
+          ],
+          [
+            "Ergonomic Footrest",
+            42
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-03",
+      "prompt": "Show the names of all products in the 'electronics' category.",
+      "difficulty": "easy",
+      "hints": [
+        "Filter rows with a WHERE clause.",
+        "Text values are compared with = and quoted in single quotes.",
+        "WHERE category = 'electronics'"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category = 'electronics'",
+      "explanation": "WHERE filters rows before they're returned. Text literals use single quotes in SQL.",
+      "tags": [
+        "where",
+        "equality"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15"
+          ],
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "Mechanical Keyboard"
+          ],
+          [
+            "Monitor 27in"
+          ],
+          [
+            "USB-C Hub"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-04",
+      "prompt": "List the names and prices of products that cost more than 100.",
+      "difficulty": "easy",
+      "hints": [
+        "Use a comparison operator in the WHERE clause.",
+        "'More than' means the > operator.",
+        "WHERE price > 100"
+      ],
+      "referenceSolution": "SELECT name, price FROM products WHERE price > 100",
+      "explanation": "Numeric comparisons (> < >= <=) filter rows by value. No quotes around numbers.",
+      "tags": [
+        "where",
+        "comparison"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            1299.99
+          ],
+          [
+            "Standing Desk",
+            449
+          ],
+          [
+            "Office Chair",
+            219.99
+          ],
+          [
+            "Monitor 27in",
+            329
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-05",
+      "prompt": "Show the names of products that cost 50 or less.",
+      "difficulty": "easy",
+      "hints": [
+        "'50 or less' includes 50 itself.",
+        "That's the <= operator, not <.",
+        "WHERE price <= 50"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE price <= 50",
+      "explanation": "<= includes the boundary value; < would exclude a product priced exactly 50.",
+      "tags": [
+        "where",
+        "comparison"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "Desk Lamp"
+          ],
+          [
+            "Notebook Set"
+          ],
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "USB-C Hub"
+          ],
+          [
+            "Ergonomic Footrest"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-06",
+      "prompt": "List the names of all products that are NOT in the 'furniture' category.",
+      "difficulty": "easy",
+      "hints": [
+        "You need an inequality comparison on a text column.",
+        "SQL's not-equal operator is <> (or !=).",
+        "WHERE category <> 'furniture'"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category <> 'furniture'",
+      "explanation": "<> means 'not equal'. != also works in SQLite — both exclude matching rows.",
+      "tags": [
+        "where",
+        "inequality"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15"
+          ],
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "Mechanical Keyboard"
+          ],
+          [
+            "Notebook Set"
+          ],
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "Monitor 27in"
+          ],
+          [
+            "USB-C Hub"
+          ],
+          [
+            "Whiteboard"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-07",
+      "prompt": "Show the name, price and stock of electronics products that cost less than 100.",
+      "difficulty": "easy",
+      "hints": [
+        "Two conditions must BOTH be true.",
+        "Combine conditions with AND.",
+        "WHERE category = 'electronics' AND price < 100"
+      ],
+      "referenceSolution": "SELECT name, price, stock FROM products WHERE category = 'electronics' AND price < 100",
+      "explanation": "AND requires every condition to hold for a row to be returned.",
+      "tags": [
+        "where",
+        "and"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Wireless Mouse",
+            24.5,
+            150
+          ],
+          [
+            "Mechanical Keyboard",
+            89,
+            45
+          ],
+          [
+            "USB-C Hub",
+            39.99,
+            0
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-08",
+      "prompt": "List the names of products that are in 'stationery' OR cost more than 400.",
+      "difficulty": "easy",
+      "hints": [
+        "Either condition being true is enough here.",
+        "Combine the conditions with OR.",
+        "WHERE category = 'stationery' OR price > 400"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category = 'stationery' OR price > 400",
+      "explanation": "OR returns rows where at least one condition holds. Compare with AND, which requires all conditions.",
+      "tags": [
+        "where",
+        "or"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15"
+          ],
+          [
+            "Standing Desk"
+          ],
+          [
+            "Notebook Set"
+          ],
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "Whiteboard"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-09",
+      "prompt": "Show the names of furniture products priced between 40 and 250 (inclusive).",
+      "difficulty": "medium",
+      "hints": [
+        "You can combine a category check with a range check.",
+        "BETWEEN x AND y is inclusive on both ends.",
+        "WHERE category = 'furniture' AND price BETWEEN 40 AND 250"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category = 'furniture' AND price BETWEEN 40 AND 250",
+      "explanation": "BETWEEN is shorthand for >= AND <=, inclusive of both boundaries.",
+      "tags": [
+        "where",
+        "between",
+        "and"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Office Chair"
+          ],
+          [
+            "Ergonomic Footrest"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-10",
+      "prompt": "List the names of products whose name starts with 'W'.",
+      "difficulty": "easy",
+      "hints": [
+        "Pattern matching on text uses LIKE.",
+        "% matches any sequence of characters.",
+        "WHERE name LIKE 'W%'"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE name LIKE 'W%'",
+      "explanation": "LIKE 'W%' matches strings beginning with W. The % wildcard matches zero or more characters.",
+      "tags": [
+        "like",
+        "pattern"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "Whiteboard"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-11",
+      "prompt": "List the names of products whose name contains the word 'Desk'.",
+      "difficulty": "easy",
+      "hints": [
+        "'Contains' means the pattern can appear anywhere in the string.",
+        "Put % on both sides of the word.",
+        "WHERE name LIKE '%Desk%'"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE name LIKE '%Desk%'",
+      "explanation": "%Desk% matches 'Desk' anywhere: start, middle or end of the name.",
+      "tags": [
+        "like",
+        "pattern"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Standing Desk"
+          ],
+          [
+            "Desk Lamp"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-12",
+      "prompt": "Show the names of products that have no rating yet.",
+      "difficulty": "medium",
+      "hints": [
+        "Missing values in SQL are NULL, not 0 or empty string.",
+        "You can't compare to NULL with = — there's a special operator.",
+        "WHERE rating IS NULL"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE rating IS NULL",
+      "explanation": "NULL means 'unknown'. rating = NULL is never true — you must use IS NULL to test for it.",
+      "tags": [
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Desk Lamp"
+          ],
+          [
+            "Whiteboard"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-13",
+      "prompt": "Show the name and rating of products that DO have a rating.",
+      "difficulty": "medium",
+      "hints": [
+        "This is the opposite of the IS NULL test.",
+        "Negate it with NOT.",
+        "WHERE rating IS NOT NULL"
+      ],
+      "referenceSolution": "SELECT name, rating FROM products WHERE rating IS NOT NULL",
+      "explanation": "IS NOT NULL keeps only rows where the value is present.",
+      "tags": [
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "rating"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            4.6
+          ],
+          [
+            "Wireless Mouse",
+            4.1
+          ],
+          [
+            "Mechanical Keyboard",
+            4.4
+          ],
+          [
+            "Standing Desk",
+            4.2
+          ],
+          [
+            "Office Chair",
+            3.9
+          ],
+          [
+            "Notebook Set",
+            4.8
+          ],
+          [
+            "Gel Pen Pack",
+            4
+          ],
+          [
+            "Monitor 27in",
+            4.5
+          ],
+          [
+            "USB-C Hub",
+            3.7
+          ],
+          [
+            "Ergonomic Footrest",
+            3.5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-14",
+      "prompt": "List all distinct categories that appear in the products table.",
+      "difficulty": "easy",
+      "hints": [
+        "A plain SELECT category would repeat values.",
+        "There's a keyword that removes duplicate rows.",
+        "SELECT DISTINCT category FROM products"
+      ],
+      "referenceSolution": "SELECT DISTINCT category FROM products",
+      "explanation": "DISTINCT collapses duplicate rows in the result, giving each unique value once.",
+      "tags": [
+        "distinct"
+      ],
+      "expectedResult": {
+        "columns": [
+          "category"
+        ],
+        "rows": [
+          [
+            "electronics"
+          ],
+          [
+            "furniture"
+          ],
+          [
+            "stationery"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-15",
+      "prompt": "Show the names and prices of all products, ordered from most expensive to cheapest.",
+      "difficulty": "easy",
+      "hints": [
+        "Sorting is done with ORDER BY.",
+        "Most-expensive-first means descending order.",
+        "ORDER BY price DESC"
+      ],
+      "referenceSolution": "SELECT name, price FROM products ORDER BY price DESC",
+      "explanation": "ORDER BY sorts the result set. DESC sorts high-to-low; the default (ASC) is low-to-high.",
+      "tags": [
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            1299.99
+          ],
+          [
+            "Standing Desk",
+            449
+          ],
+          [
+            "Monitor 27in",
+            329
+          ],
+          [
+            "Office Chair",
+            219.99
+          ],
+          [
+            "Mechanical Keyboard",
+            89
+          ],
+          [
+            "Whiteboard",
+            55
+          ],
+          [
+            "Ergonomic Footrest",
+            42
+          ],
+          [
+            "USB-C Hub",
+            39.99
+          ],
+          [
+            "Desk Lamp",
+            34.95
+          ],
+          [
+            "Wireless Mouse",
+            24.5
+          ],
+          [
+            "Notebook Set",
+            12
+          ],
+          [
+            "Gel Pen Pack",
+            6.5
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-16",
+      "prompt": "List product names and prices ordered by category (A→Z), and within the same category by price from cheapest to most expensive. Include the category column.",
+      "difficulty": "medium",
+      "hints": [
+        "ORDER BY accepts multiple columns, separated by commas.",
+        "The first column is the primary sort key; later ones break ties.",
+        "ORDER BY category ASC, price ASC"
+      ],
+      "referenceSolution": "SELECT name, price, category FROM products ORDER BY category ASC, price ASC",
+      "explanation": "Multi-column ORDER BY sorts by the first key, then uses later keys to break ties within equal groups.",
+      "tags": [
+        "order-by",
+        "multi-column"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price",
+          "category"
+        ],
+        "rows": [
+          [
+            "Wireless Mouse",
+            24.5,
+            "electronics"
+          ],
+          [
+            "USB-C Hub",
+            39.99,
+            "electronics"
+          ],
+          [
+            "Mechanical Keyboard",
+            89,
+            "electronics"
+          ],
+          [
+            "Monitor 27in",
+            329,
+            "electronics"
+          ],
+          [
+            "Laptop Pro 15",
+            1299.99,
+            "electronics"
+          ],
+          [
+            "Desk Lamp",
+            34.95,
+            "furniture"
+          ],
+          [
+            "Ergonomic Footrest",
+            42,
+            "furniture"
+          ],
+          [
+            "Office Chair",
+            219.99,
+            "furniture"
+          ],
+          [
+            "Standing Desk",
+            449,
+            "furniture"
+          ],
+          [
+            "Gel Pen Pack",
+            6.5,
+            "stationery"
+          ],
+          [
+            "Notebook Set",
+            12,
+            "stationery"
+          ],
+          [
+            "Whiteboard",
+            55,
+            "stationery"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-17",
+      "prompt": "Show the 3 most expensive products (name and price only), most expensive first.",
+      "difficulty": "medium",
+      "hints": [
+        "First sort by price descending.",
+        "Then cap the number of returned rows.",
+        "ORDER BY price DESC LIMIT 3"
+      ],
+      "referenceSolution": "SELECT name, price FROM products ORDER BY price DESC LIMIT 3",
+      "explanation": "LIMIT truncates the result AFTER sorting, so ORDER BY + LIMIT gives you a top-N query.",
+      "tags": [
+        "order-by",
+        "limit"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            1299.99
+          ],
+          [
+            "Standing Desk",
+            449
+          ],
+          [
+            "Monitor 27in",
+            329
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-18",
+      "prompt": "Show the names of the cheapest 2 stationery products, cheapest first.",
+      "difficulty": "medium",
+      "hints": [
+        "Filter to stationery first with WHERE.",
+        "Then sort ascending and limit.",
+        "WHERE category = 'stationery' ORDER BY price ASC LIMIT 2"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category = 'stationery' ORDER BY price ASC LIMIT 2",
+      "explanation": "Clause order matters: WHERE filters, then ORDER BY sorts what's left, then LIMIT truncates.",
+      "tags": [
+        "where",
+        "order-by",
+        "limit"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "Notebook Set"
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-19",
+      "prompt": "List the names of products that are out of stock (stock is 0).",
+      "difficulty": "easy",
+      "hints": [
+        "Out of stock means the stock column equals zero.",
+        "Zero is a normal number — plain equality works (unlike NULL).",
+        "WHERE stock = 0"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE stock = 0",
+      "explanation": "0 is a real value and compares with =. Contrast with NULL, which needs IS NULL.",
+      "tags": [
+        "where",
+        "equality"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Monitor 27in"
+          ],
+          [
+            "USB-C Hub"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-20",
+      "prompt": "Show the names and categories of products in either 'electronics' or 'stationery', without using OR.",
+      "difficulty": "medium",
+      "hints": [
+        "There's an operator that tests membership in a list.",
+        "IN takes a parenthesized list of values.",
+        "WHERE category IN ('electronics', 'stationery')"
+      ],
+      "referenceSolution": "SELECT name, category FROM products WHERE category IN ('electronics', 'stationery')",
+      "explanation": "IN (a, b, …) is equivalent to a chain of ORs but shorter and clearer.",
+      "tags": [
+        "in",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "category"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            "electronics"
+          ],
+          [
+            "Wireless Mouse",
+            "electronics"
+          ],
+          [
+            "Mechanical Keyboard",
+            "electronics"
+          ],
+          [
+            "Notebook Set",
+            "stationery"
+          ],
+          [
+            "Gel Pen Pack",
+            "stationery"
+          ],
+          [
+            "Monitor 27in",
+            "electronics"
+          ],
+          [
+            "USB-C Hub",
+            "electronics"
+          ],
+          [
+            "Whiteboard",
+            "stationery"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-21",
+      "prompt": "List the names of products that are NOT in the 'electronics' or 'furniture' categories.",
+      "difficulty": "medium",
+      "hints": [
+        "Start from an IN list of the two categories.",
+        "Negate the membership test.",
+        "WHERE category NOT IN ('electronics', 'furniture')"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE category NOT IN ('electronics', 'furniture')",
+      "explanation": "NOT IN excludes every value in the list.",
+      "tags": [
+        "in",
+        "not",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Notebook Set"
+          ],
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "Whiteboard"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-22",
+      "prompt": "Show each product's name and its price doubled, in a column called double_price.",
+      "difficulty": "medium",
+      "hints": [
+        "You can do arithmetic right in the SELECT list.",
+        "Rename a computed column with AS.",
+        "SELECT name, price * 2 AS double_price …"
+      ],
+      "referenceSolution": "SELECT name, price * 2 AS double_price FROM products",
+      "explanation": "Expressions in the SELECT list compute new values per row; AS names the resulting column.",
+      "tags": [
+        "expression",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "double_price"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            2599.98
+          ],
+          [
+            "Wireless Mouse",
+            49
+          ],
+          [
+            "Mechanical Keyboard",
+            178
+          ],
+          [
+            "Standing Desk",
+            898
+          ],
+          [
+            "Office Chair",
+            439.98
+          ],
+          [
+            "Desk Lamp",
+            69.9
+          ],
+          [
+            "Notebook Set",
+            24
+          ],
+          [
+            "Gel Pen Pack",
+            13
+          ],
+          [
+            "Monitor 27in",
+            658
+          ],
+          [
+            "USB-C Hub",
+            79.98
+          ],
+          [
+            "Whiteboard",
+            110
+          ],
+          [
+            "Ergonomic Footrest",
+            84
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-23",
+      "prompt": "Show the name and total inventory value (price × stock) of each product, in a column called inventory_value.",
+      "difficulty": "medium",
+      "hints": [
+        "Multiply two columns of the same row.",
+        "Alias the result with AS inventory_value.",
+        "SELECT name, price * stock AS inventory_value …"
+      ],
+      "referenceSolution": "SELECT name, price * stock AS inventory_value FROM products",
+      "explanation": "Row-level arithmetic combines any columns of that row. This is not aggregation — each row computes independently.",
+      "tags": [
+        "expression",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "inventory_value"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15",
+            15599.880000000001
+          ],
+          [
+            "Wireless Mouse",
+            3675
+          ],
+          [
+            "Mechanical Keyboard",
+            4005
+          ],
+          [
+            "Standing Desk",
+            3592
+          ],
+          [
+            "Office Chair",
+            4399.8
+          ],
+          [
+            "Desk Lamp",
+            2097
+          ],
+          [
+            "Notebook Set",
+            3600
+          ],
+          [
+            "Gel Pen Pack",
+            3250
+          ],
+          [
+            "Monitor 27in",
+            0
+          ],
+          [
+            "USB-C Hub",
+            0
+          ],
+          [
+            "Whiteboard",
+            825
+          ],
+          [
+            "Ergonomic Footrest",
+            1050
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-24",
+      "prompt": "List the names of customers who signed up in 2022.",
+      "difficulty": "easy",
+      "hints": [
+        "The customers table has a signup_year column.",
+        "Compare it with = to a number.",
+        "WHERE signup_year = 2022"
+      ],
+      "referenceSolution": "SELECT name FROM customers WHERE signup_year = 2022",
+      "explanation": "Filtering works the same on any table — pick the table in FROM, then filter with WHERE.",
+      "tags": [
+        "where",
+        "equality"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Bruno Costa"
+          ],
+          [
+            "Chloe Martin"
+          ],
+          [
+            "Julia Novak"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-25",
+      "prompt": "Show the names and cities of customers who were NOT referred by anyone.",
+      "difficulty": "medium",
+      "hints": [
+        "referred_by holds the id of the referring customer — or nothing.",
+        "'Nothing' in SQL is NULL.",
+        "WHERE referred_by IS NULL"
+      ],
+      "referenceSolution": "SELECT name, city FROM customers WHERE referred_by IS NULL",
+      "explanation": "A nullable foreign-key-style column uses NULL for 'no value'. IS NULL finds those rows.",
+      "tags": [
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name",
+          "city"
+        ],
+        "rows": [
+          [
+            "Alice Chen",
+            "Seattle"
+          ],
+          [
+            "Chloe Martin",
+            "Paris"
+          ],
+          [
+            "Emma Wilson",
+            "London"
+          ],
+          [
+            "Hana Sato",
+            "Tokyo"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-26",
+      "prompt": "List the names of customers from the USA, UK or France.",
+      "difficulty": "easy",
+      "hints": [
+        "Three allowed values for one column.",
+        "Use IN with a value list.",
+        "WHERE country IN ('USA', 'UK', 'France')"
+      ],
+      "referenceSolution": "SELECT name FROM customers WHERE country IN ('USA', 'UK', 'France')",
+      "explanation": "IN keeps rows whose column matches any listed value.",
+      "tags": [
+        "in",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Alice Chen"
+          ],
+          [
+            "Chloe Martin"
+          ],
+          [
+            "Emma Wilson"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-27",
+      "prompt": "Show the names of customers whose name ends with the letter 'a'.",
+      "difficulty": "medium",
+      "hints": [
+        "Pattern matching again — but anchored at the end.",
+        "The % goes before the letter this time.",
+        "WHERE name LIKE '%a'"
+      ],
+      "referenceSolution": "SELECT name FROM customers WHERE name LIKE '%a'",
+      "explanation": "LIKE '%a' anchors the match at the end of the string. LIKE is case-insensitive for ASCII in SQLite.",
+      "tags": [
+        "like",
+        "pattern"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Bruno Costa"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-28",
+      "prompt": "List customer names where the second letter of the name is 'r'.",
+      "difficulty": "hard",
+      "hints": [
+        "LIKE has a single-character wildcard too.",
+        "_ matches exactly one character.",
+        "WHERE name LIKE '_r%'"
+      ],
+      "referenceSolution": "SELECT name FROM customers WHERE name LIKE '_r%'",
+      "explanation": "_ matches exactly one character, so '_r%' means: any first character, 'r' second, anything after.",
+      "tags": [
+        "like",
+        "pattern"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Bruno Costa"
+          ],
+          [
+            "Grace Kim"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-29",
+      "prompt": "Show all columns of orders with status 'pending'.",
+      "difficulty": "easy",
+      "hints": [
+        "Use the orders table this time.",
+        "Filter on the status column.",
+        "SELECT * FROM orders WHERE status = 'pending'"
+      ],
+      "referenceSolution": "SELECT * FROM orders WHERE status = 'pending'",
+      "explanation": "Same pattern, different table: SELECT * plus a WHERE filter.",
+      "tags": [
+        "where",
+        "equality"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "customer_id",
+          "product_id",
+          "quantity",
+          "total",
+          "status",
+          "coupon"
+        ],
+        "rows": [
+          [
+            7,
+            6,
+            8,
+            10,
+            65,
+            "pending",
+            null
+          ],
+          [
+            10,
+            9,
+            6,
+            1,
+            34.95,
+            "pending",
+            null
+          ],
+          [
+            15,
+            7,
+            2,
+            1,
+            24.5,
+            "pending",
+            null
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-30",
+      "prompt": "List the ids and totals of orders worth more than 100, ordered from highest to lowest total.",
+      "difficulty": "medium",
+      "hints": [
+        "Combine WHERE with ORDER BY.",
+        "WHERE comes before ORDER BY in the statement.",
+        "WHERE total > 100 ORDER BY total DESC"
+      ],
+      "referenceSolution": "SELECT id, total FROM orders WHERE total > 100 ORDER BY total DESC",
+      "explanation": "Filtering and sorting compose: WHERE first, then ORDER BY on the remaining rows.",
+      "tags": [
+        "where",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "total"
+        ],
+        "rows": [
+          [
+            1,
+            1299.99
+          ],
+          [
+            8,
+            449
+          ],
+          [
+            5,
+            329
+          ],
+          [
+            3,
+            219.99
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-31",
+      "prompt": "Show the ids of orders that used any coupon.",
+      "difficulty": "medium",
+      "hints": [
+        "The coupon column is NULL when no coupon was used.",
+        "'Used any coupon' = coupon present.",
+        "WHERE coupon IS NOT NULL"
+      ],
+      "referenceSolution": "SELECT id FROM orders WHERE coupon IS NOT NULL",
+      "explanation": "IS NOT NULL is the standard 'value present' test — never compare with <> NULL, which is always false.",
+      "tags": [
+        "null",
+        "where"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id"
+        ],
+        "rows": [
+          [
+            2
+          ],
+          [
+            6
+          ],
+          [
+            8
+          ],
+          [
+            11
+          ],
+          [
+            14
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-32",
+      "prompt": "List the distinct coupon codes that have actually been used (exclude NULL).",
+      "difficulty": "medium",
+      "hints": [
+        "DISTINCT removes duplicates, but NULL would still show up as a row.",
+        "Add a WHERE to drop the NULLs first.",
+        "SELECT DISTINCT coupon FROM orders WHERE coupon IS NOT NULL"
+      ],
+      "referenceSolution": "SELECT DISTINCT coupon FROM orders WHERE coupon IS NOT NULL",
+      "explanation": "WHERE runs before DISTINCT, so filtering NULLs first leaves only real codes to de-duplicate.",
+      "tags": [
+        "distinct",
+        "null"
+      ],
+      "expectedResult": {
+        "columns": [
+          "coupon"
+        ],
+        "rows": [
+          [
+            "WELCOME10"
+          ],
+          [
+            "SPRING5"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-33",
+      "prompt": "Show the ids and totals of delivered orders under 100, cheapest first.",
+      "difficulty": "medium",
+      "hints": [
+        "Two AND-ed conditions plus a sort.",
+        "status = 'delivered' AND total < 100.",
+        "… ORDER BY total ASC"
+      ],
+      "referenceSolution": "SELECT id, total FROM orders WHERE status = 'delivered' AND total < 100 ORDER BY total ASC",
+      "explanation": "Real queries usually stack several filters and a sort — each clause does one job.",
+      "tags": [
+        "where",
+        "and",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "total"
+        ],
+        "rows": [
+          [
+            14,
+            13
+          ],
+          [
+            2,
+            36
+          ],
+          [
+            4,
+            49
+          ],
+          [
+            12,
+            60
+          ],
+          [
+            9,
+            84
+          ],
+          [
+            6,
+            89
+          ]
+        ],
+        "orderMatters": true
+      }
+    },
+    {
+      "id": "sf-34",
+      "prompt": "List the ids of orders that are either cancelled, or pending with a quantity of at least 5.",
+      "difficulty": "hard",
+      "hints": [
+        "One condition is simple; the other combines two checks.",
+        "AND binds tighter than OR — use parentheses to group.",
+        "WHERE status = 'cancelled' OR (status = 'pending' AND quantity >= 5)"
+      ],
+      "referenceSolution": "SELECT id FROM orders WHERE status = 'cancelled' OR (status = 'pending' AND quantity >= 5)",
+      "explanation": "Parentheses control grouping. Without them, AND binds tighter than OR and the query means something different.",
+      "tags": [
+        "where",
+        "and",
+        "or",
+        "parentheses"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id"
+        ],
+        "rows": [
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            11
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-35",
+      "prompt": "Show the names of products with a rating of at least 4, treating unrated products as NOT qualifying.",
+      "difficulty": "hard",
+      "hints": [
+        "rating >= 4 already excludes NULLs — why?",
+        "NULL compared with anything is neither true nor false, so the row is dropped.",
+        "WHERE rating >= 4"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE rating >= 4",
+      "explanation": "Comparisons with NULL yield NULL (unknown), and WHERE only keeps rows where the condition is TRUE — so NULL-rated rows fall out naturally.",
+      "tags": [
+        "null",
+        "comparison",
+        "three-valued-logic"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Laptop Pro 15"
+          ],
+          [
+            "Wireless Mouse"
+          ],
+          [
+            "Mechanical Keyboard"
+          ],
+          [
+            "Standing Desk"
+          ],
+          [
+            "Notebook Set"
+          ],
+          [
+            "Gel Pen Pack"
+          ],
+          [
+            "Monitor 27in"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-36",
+      "prompt": "List the names of products that are unrated OR rated below 4. (Careful: this needs an explicit NULL check!)",
+      "difficulty": "hard",
+      "hints": [
+        "rating < 4 alone will NOT include unrated products.",
+        "Combine the comparison with an IS NULL test.",
+        "WHERE rating < 4 OR rating IS NULL"
+      ],
+      "referenceSolution": "SELECT name FROM products WHERE rating < 4 OR rating IS NULL",
+      "explanation": "This is the flip side of three-valued logic: to include NULL rows you must ask for them explicitly with IS NULL.",
+      "tags": [
+        "null",
+        "or",
+        "three-valued-logic"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Office Chair"
+          ],
+          [
+            "Desk Lamp"
+          ],
+          [
+            "USB-C Hub"
+          ],
+          [
+            "Whiteboard"
+          ],
+          [
+            "Ergonomic Footrest"
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-37",
+      "prompt": "Show each order's id and a column called unit_price: the total divided by the quantity.",
+      "difficulty": "medium",
+      "hints": [
+        "Division works like multiplication in the SELECT list.",
+        "Alias the expression with AS unit_price.",
+        "SELECT id, total / quantity AS unit_price …"
+      ],
+      "referenceSolution": "SELECT id, total / quantity AS unit_price FROM orders",
+      "explanation": "total and quantity are per-row values, so the division happens row by row. total is REAL, so the result keeps decimals.",
+      "tags": [
+        "expression",
+        "alias"
+      ],
+      "expectedResult": {
+        "columns": [
+          "id",
+          "unit_price"
+        ],
+        "rows": [
+          [
+            1,
+            1299.99
+          ],
+          [
+            2,
+            12
+          ],
+          [
+            3,
+            219.99
+          ],
+          [
+            4,
+            24.5
+          ],
+          [
+            5,
+            329
+          ],
+          [
+            6,
+            89
+          ],
+          [
+            7,
+            6.5
+          ],
+          [
+            8,
+            449
+          ],
+          [
+            9,
+            42
+          ],
+          [
+            10,
+            34.95
+          ],
+          [
+            11,
+            55
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            13,
+            39.99
+          ],
+          [
+            14,
+            6.5
+          ],
+          [
+            15,
+            24.5
+          ]
+        ],
+        "orderMatters": false
+      }
+    },
+    {
+      "id": "sf-38",
+      "prompt": "List the names of customers who signed up in 2023 or later AND were referred by someone, ordered alphabetically by name.",
+      "difficulty": "hard",
+      "hints": [
+        "Three parts: a year comparison, a NULL check, a sort.",
+        "signup_year >= 2023 AND referred_by IS NOT NULL.",
+        "… ORDER BY name ASC"
+      ],
+      "referenceSolution": "SELECT name FROM customers WHERE signup_year >= 2023 AND referred_by IS NOT NULL ORDER BY name ASC",
+      "explanation": "Combining range filters, NULL checks and sorting is the bread and butter of everyday SELECT queries.",
+      "tags": [
+        "where",
+        "and",
+        "null",
+        "order-by"
+      ],
+      "expectedResult": {
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Diego Alvarez"
+          ],
+          [
+            "Farid Rahman"
+          ],
+          [
+            "Grace Kim"
+          ],
+          [
+            "Ivan Petrov"
+          ]
+        ],
+        "orderMatters": true
+      }
+    }
+  ]
+}

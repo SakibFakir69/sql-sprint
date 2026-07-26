@@ -150,7 +150,7 @@ async function run() {
       'wrong aggregate produces value-check hint',
       out.status === 'ran' &&
         !out.comparison.passed &&
-        out.comparison.causeHint?.includes('aggregating'),
+        !!out.comparison.causeHint?.includes('aggregating'),
       out
     );
     await db.close();
