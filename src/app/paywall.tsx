@@ -21,6 +21,9 @@ const ROWS: { feature: string; free: string; ad: string; pro: string }[] = [
   { feature: 'Mock Interview mode', free: '—', ad: '—', pro: '✓' },
   { feature: 'Cross-topic review queue', free: '—', ad: '—', pro: '✓' },
   { feature: 'Weak-pattern detection', free: '—', ad: '—', pro: '✓' },
+  { feature: 'Streak freeze', free: '—', ad: '1 per day', pro: 'Unlimited' },
+  { feature: 'Solution reveal (hint 4)', free: '—', ad: 'Per question', pro: 'Unlimited' },
+  { feature: 'Bookmarks', free: '✓', ad: '✓', pro: '✓' },
   { feature: 'Ads', free: 'Yes', ad: 'Yes', pro: 'None' },
 ];
 

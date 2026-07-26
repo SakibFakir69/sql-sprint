@@ -92,7 +92,19 @@ export default function ProgressScreen() {
     <Screen>
       <ScreenTitle back title="Progress" subtitle="Mastery per topic, weak areas to target." />
       <View className="gap-3 pb-6">
-        {weakTags.length > 0 && (
+        {!isPro && (
+          <Card className="border-primary/40">
+            <Text className="text-sm font-bold text-ink">Weak-pattern detection</Text>
+            <Text className="mt-1 text-sm text-slate">
+              Pro tracks accuracy per SQL pattern — self-joins, GROUP BY, window frames — and tells
+              you exactly which ones to drill.
+            </Text>
+            <View className="mt-3">
+              <Button label="Unlock with Pro" onPress={() => router.push('/paywall')} />
+            </View>
+          </Card>
+        )}
+        {isPro && weakTags.length > 0 && (
           <Card className="border-amber/40">
             <Text className="text-sm font-bold text-amber">Weak areas</Text>
             {weakTags.map((t) => (
@@ -103,6 +115,15 @@ export default function ProgressScreen() {
                 </Text>
               </Row>
             ))}
+          </Card>
+        )}
+        {isPro && weakTags.length === 0 && (
+          <Card>
+            <Text className="text-sm font-bold text-ink">Weak areas</Text>
+            <Text className="mt-1 text-sm text-slate">
+              Nothing flagged yet — a pattern needs {MIN_ATTEMPTS} attempts before it can be called
+              weak.
+            </Text>
           </Card>
         )}
         {packStats.map((p) => (

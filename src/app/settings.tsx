@@ -5,7 +5,7 @@
 import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, Switch, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
 import { resetAllProgress } from '@/db/progress';
@@ -16,6 +16,9 @@ import {
   planStreakNudge,
   setNotificationsEnabled,
 } from '@/lib/notifications';
+
+/** Store-listing privacy policy (§6.10). Update if the hosted URL changes. */
+const PRIVACY_URL = 'https://sevenventurelabs.com/sqlsprint/privacy';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
@@ -135,6 +138,15 @@ export default function SettingsScreen() {
             {'\n'}
             All practice runs entirely on your device — nothing is uploaded, ever.
           </Text>
+          <Pressable
+            className="mt-3"
+            hitSlop={8}
+            onPress={() => Linking.openURL(PRIVACY_URL)}
+            accessibilityRole="link"
+            accessibilityLabel="Open the privacy policy in your browser"
+          >
+            <Text className="text-sm font-semibold text-primary">Privacy policy ↗</Text>
+          </Pressable>
         </Card>
       </View>
     </Screen>
