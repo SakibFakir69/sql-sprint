@@ -32,13 +32,13 @@ export interface MockSession {
 interface AppState {
   onboarded: boolean;
   skillLevel: SkillLevel | null;
-  /** Dev-only local Pro grant until expo-iap lands (§9); step-7 replaces reads. */
-  devPro: boolean;
+  /** Pro entitlement mirror — written only by src/lib/iap.ts (§9). */
+  isPro: boolean;
   lastRun: LastRun | null;
   mock: MockSession | null;
   reviewQueue: { packId: string; questionId: string }[];
   setOnboarded: (skill: SkillLevel) => void;
-  setDevPro: (v: boolean) => void;
+  setPro: (v: boolean) => void;
   setLastRun: (run: LastRun | null) => void;
   startMock: (s: MockSession) => void;
   advanceMock: (correct: boolean) => void;
@@ -50,12 +50,12 @@ interface AppState {
 export const useAppStore = create<AppState>((set) => ({
   onboarded: true, // corrected from DB during boot before first paint
   skillLevel: null,
-  devPro: false,
+  isPro: false,
   lastRun: null,
   mock: null,
   reviewQueue: [],
   setOnboarded: (skillLevel) => set({ onboarded: true, skillLevel }),
-  setDevPro: (devPro) => set({ devPro }),
+  setPro: (isPro) => set({ isPro }),
   setLastRun: (lastRun) => set({ lastRun }),
   startMock: (mock) => set({ mock }),
   advanceMock: (correct) =>

@@ -5,7 +5,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import '@/global.css';
 import { syncPacksToDb } from '@/content/loader';
-import { getSetting, migrateDbIfNeeded } from '@/db/schema';
+import { getSetting, migrateDbIfNeeded, setSetting } from '@/db/schema';
+import { registerProPersistence, restorePro } from '@/lib/iap';
 import { usePalette } from '@/lib/theme';
 import { useAppStore, type SkillLevel } from '@/store/app-store';
 
@@ -16,16 +17,25 @@ SplashScreen.preventAutoHideAsync();
 async function initDb(db: SQLiteDatabase) {
   await migrateDbIfNeeded(db);
   await syncPacksToDb(db);
-  const [onboarded, skillLevel] = await Promise.all([
+  const [onboarded, skillLevel, proFlag] = await Promise.all([
     getSetting(db, 'onboarded'),
     getSetting(db, 'skillLevel'),
+    getSetting(db, 'isPro'),
   ]);
   useAppStore.setState({
     onboarded: onboarded === '1',
     skillLevel: (skillLevel as SkillLevel | null) ?? null,
+    isPro: proFlag === '1',
+  });
+  // Future grants (purchase/restore/dev toggle) persist through this hook.
+  registerProPersistence((granted) => {
+    setSetting(db, 'isPro', granted ? '1' : '0').catch(() => {});
   });
   await SplashScreen.hideAsync();
   if (onboarded !== '1') router.replace('/onboarding');
+  // Best-effort silent restore: re-validates the entitlement against the
+  // store in the background; never blocks boot, no-op without the SDK.
+  restorePro().catch(() => {});
 }
 
 export default function RootLayout() {

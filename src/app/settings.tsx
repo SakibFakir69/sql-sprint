@@ -10,14 +10,28 @@ import { Alert, Switch, Text, View } from 'react-native';
 import { Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
 import { resetAllProgress } from '@/db/progress';
 import { useIsPro } from '@/lib/access';
-import { useAppStore } from '@/store/app-store';
+import { devTogglePro, restorePro } from '@/lib/iap';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
   const isPro = useIsPro();
-  const devPro = useAppStore((s) => s.devPro);
-  const setDevPro = useAppStore((s) => s.setDevPro);
   const [resetDone, setResetDone] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+
+  async function restore() {
+    setRestoring(true);
+    try {
+      const ok = await restorePro();
+      Alert.alert(
+        ok ? 'Purchase restored' : 'Nothing to restore',
+        ok
+          ? 'Pro is active on this device.'
+          : 'No previous Pro purchase was found for this store account.'
+      );
+    } finally {
+      setRestoring(false);
+    }
+  }
 
   function confirmReset() {
     Alert.alert(
@@ -56,16 +70,15 @@ export default function SettingsScreen() {
           {__DEV__ && (
             <Row className="mt-2 justify-between">
               <Text className="text-sm text-slate">Dev: simulate Pro</Text>
-              <Switch value={devPro} onValueChange={setDevPro} />
+              <Switch value={isPro} onValueChange={() => devTogglePro()} />
             </Row>
           )}
           <View className="mt-3">
             <Button
-              label="Restore purchase"
+              label={restoring ? 'Restoring…' : 'Restore purchase'}
               variant="secondary"
-              onPress={() =>
-                Alert.alert('Restore', 'Purchases will be restorable once billing goes live.')
-              }
+              disabled={restoring}
+              onPress={restore}
             />
           </View>
         </Card>

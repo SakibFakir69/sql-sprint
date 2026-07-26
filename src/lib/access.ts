@@ -18,8 +18,9 @@ import type { ContentPack } from '@/types/content';
 export type AccessLevel = 'locked' | 'temp-unlocked' | 'pro' | 'free';
 
 export function useIsPro(): boolean {
-  // Step 7 (expo-iap) replaces this body; the signature is final.
-  return useAppStore((s) => s.devPro);
+  // Mirror of the expo-iap entitlement (src/lib/iap.ts writes it at boot,
+  // purchase and restore; SQLite settings persist it across launches).
+  return useAppStore((s) => s.isPro);
 }
 
 export interface PackAccess {

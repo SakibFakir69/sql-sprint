@@ -1,12 +1,15 @@
 /**
  * Pro paywall (§6.11): feature comparison mirroring the §8 tier table.
- * Purchase buttons are placeholders until expo-iap wiring (step 7); the
- * "watch ad" row explains the rewarded path but rewarded ads land in step 8.
+ * Purchase/restore run through src/lib/iap.ts; the "watch ad" row explains
+ * the rewarded path (rewarded ads land in step 8).
  */
-import { useLocalSearchParams } from 'expo-router';
-import { Alert, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
+import { useIsPro } from '@/lib/access';
+import { purchasePro, restorePro } from '@/lib/iap';
 
 const ROWS: { feature: string; free: string; ad: string; pro: string }[] = [
   { feature: 'SELECT & Filtering pack', free: '✓', ad: '✓', pro: '✓' },
@@ -19,6 +22,39 @@ const ROWS: { feature: string; free: string; ad: string; pro: string }[] = [
 
 export default function PaywallScreen() {
   const { feature } = useLocalSearchParams<{ packId?: string; feature?: string }>();
+  const isPro = useIsPro();
+  const [busy, setBusy] = useState(false);
+
+  async function buy() {
+    setBusy(true);
+    try {
+      const ok = await purchasePro();
+      if (ok) {
+        Alert.alert('Welcome to Pro!', 'Every topic is now unlocked.', [
+          { text: 'Start practicing', onPress: () => router.back() },
+        ]);
+      } else {
+        Alert.alert('Purchase not completed', 'No charge was made. You can try again anytime.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restore() {
+    setBusy(true);
+    try {
+      const ok = await restorePro();
+      Alert.alert(
+        ok ? 'Purchase restored' : 'Nothing to restore',
+        ok
+          ? 'Pro is active on this device.'
+          : 'No previous Pro purchase was found for this store account.'
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Screen>
@@ -49,15 +85,20 @@ export default function PaywallScreen() {
           ))}
         </Card>
 
-        <Button
-          label="Get Pro — $2.99 one-time"
-          onPress={() => Alert.alert('Coming soon', 'Purchases go live with the next build.')}
-        />
-        <Button
-          label="Restore purchase"
-          variant="secondary"
-          onPress={() => Alert.alert('Coming soon', 'Purchases go live with the next build.')}
-        />
+        {isPro ? (
+          <Card className="items-center py-6">
+            <Text className="text-base font-semibold text-correct">✓ Pro is active</Text>
+          </Card>
+        ) : busy ? (
+          <View className="items-center justify-center rounded-xl bg-primary px-4 py-3">
+            <ActivityIndicator color="white" />
+          </View>
+        ) : (
+          <>
+            <Button label="Get Pro — $2.99 one-time" onPress={buy} />
+            <Button label="Restore purchase" variant="secondary" onPress={restore} />
+          </>
+        )}
         <Text className="text-center text-xs text-slate">
           One-time purchase, no subscription. Purchases are tied to your app store account.
         </Text>
