@@ -17,8 +17,8 @@ import {
   setNotificationsEnabled,
 } from '@/lib/notifications';
 
-/** Store-listing privacy policy (§6.10). Update if the hosted URL changes. */
-const PRIVACY_URL = 'https://sevenventurelabs.com/sqlsprint/privacy';
+/** Store-listing privacy policy (§6.10). Hosted via GitHub Pages (docs/privacy.html). */
+const PRIVACY_URL = 'https://sakibfakir69.github.io/sql-sprint/privacy.html';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
