@@ -85,7 +85,7 @@ export default function ProgressScreen() {
       return () => {
         cancelled = true;
       };
-    }, [db])
+    }, [db, isPro])
   );
 
   return (
