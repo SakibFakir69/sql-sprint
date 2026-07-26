@@ -1,0 +1,67 @@
+{
+  "id": "test-draft",
+  "title": "Test Draft",
+  "version": 1,
+  "tier": "free",
+  "schema": {
+    "tables": [
+      {
+        "name": "employees",
+        "createSql": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, dept_id INTEGER, salary REAL)",
+        "seedSql": [
+          "INSERT INTO employees VALUES (1, 'Ava', 1, 95000)",
+          "INSERT INTO employees VALUES (2, 'Ben', 1, 72000)",
+          "INSERT INTO employees VALUES (3, 'Cara', 2, 81000)",
+          "INSERT INTO employees VALUES (4, 'Eve', NULL, 58000)"
+        ]
+      },
+      {
+        "name": "departments",
+        "createSql": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL)",
+        "seedSql": [
+          "INSERT INTO departments VALUES (1, 'Engineering')",
+          "INSERT INTO departments VALUES (2, 'Sales')"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Select the names of all employees earning more than 70000.",
+      "difficulty": "easy",
+      "hints": ["Use WHERE.", "Compare the salary column.", "SELECT name FROM employees WHERE salary > …"],
+      "referenceSolution": "SELECT name FROM employees WHERE salary > 70000",
+      "explanation": "WHERE filters rows before they are returned.",
+      "tags": ["where"]
+    },
+    {
+      "id": "q2",
+      "prompt": "List employee names with their department names.",
+      "difficulty": "medium",
+      "hints": ["JOIN the two tables.", "Match dept_id to departments.id.", "… JOIN departments d ON e.dept_id = d.id"],
+      "referenceSolution": "SELECT e.name, d.name AS department FROM employees e JOIN departments d ON e.dept_id = d.id",
+      "explanation": "An inner join drops the NULL-department employee.",
+      "tags": ["join"]
+    },
+    {
+      "id": "q3",
+      "prompt": "List all names ordered by salary descending.",
+      "difficulty": "easy",
+      "orderMatters": true,
+      "hints": ["ORDER BY.", "DESC for descending.", "ORDER BY salary DESC"],
+      "referenceSolution": "SELECT name FROM employees ORDER BY salary DESC",
+      "explanation": "ORDER BY sorts the result set.",
+      "tags": ["order-by"]
+    },
+    {
+      "id": "q4-broken",
+      "prompt": "This one has a broken reference solution on purpose.",
+      "difficulty": "easy",
+      "hints": ["a", "b", "c"],
+      "referenceSolution": "SELECT nonexistent_col FROM employees",
+      "explanation": "Should be caught by the validator.",
+      "tags": ["broken"]
+    }
+  ]
+}
