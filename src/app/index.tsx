@@ -1,98 +1,165 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+/**
+ * Home (§6.2): streak counter, continue CTA, due-for-review count, pack
+ * progress bars. Re-queries on focus so returning from practice refreshes.
+ */
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Badge, Button, Card, ProgressBar, Row, Screen } from '@/components/ui';
+import { getAllPacks } from '@/content/registry';
+import { getCurrentStreak, getPassedQuestionIds, hasPracticedToday } from '@/db/progress';
+import { useReviewablePackIds } from '@/lib/access';
+import { getDueCount } from '@/lib/srs';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+interface HomeData {
+  streak: number;
+  practicedToday: boolean;
+  dueCount: number;
+  packs: { id: string; title: string; done: number; total: number }[];
+  next: { packId: string; questionId: string } | null;
 }
 
 export default function HomeScreen() {
+  const db = useSQLiteContext();
+  const reviewablePackIds = useReviewablePackIds();
+  const [data, setData] = useState<HomeData | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      (async () => {
+        const now = Date.now();
+        const [streak, practicedToday, dueCount] = await Promise.all([
+          getCurrentStreak(db, now),
+          hasPracticedToday(db, now),
+          getDueCount(db, reviewablePackIds, now),
+        ]);
+        const packs = [];
+        let next: HomeData['next'] = null;
+        for (const pack of getAllPacks()) {
+          const passed = await getPassedQuestionIds(db, pack.id);
+          packs.push({
+            id: pack.id,
+            title: pack.title,
+            done: passed.size,
+            total: pack.questions.length,
+          });
+          if (!next) {
+            const unfinished = pack.questions.find((q) => !passed.has(q.id));
+            if (unfinished) next = { packId: pack.id, questionId: unfinished.id };
+          }
+        }
+        if (!cancelled) setData({ streak, practicedToday, dueCount, packs, next });
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, [db, reviewablePackIds])
+  );
+
+  if (!data) return <Screen>{null}</Screen>;
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <Screen>
+      <View className="mt-2 gap-4">
+        <Row className="justify-between">
+          <Text className="text-2xl font-bold text-ink">SQLSprint</Text>
+          <Pressable onPress={() => router.push('/settings')} hitSlop={8}>
+            <Text className="text-xl">⚙️</Text>
+          </Pressable>
+        </Row>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Card>
+          <Row className="justify-between">
+            <View>
+              <Text className="text-4xl font-bold text-ink">
+                🔥 {data.streak}
+              </Text>
+              <Text className="mt-1 text-sm text-slate">
+                day streak{data.practicedToday ? ' — practiced today ✓' : ''}
+              </Text>
+            </View>
+            {!data.practicedToday && (
+              <Badge label="Practice today to keep it" tone="amber" />
+            )}
+          </Row>
+        </Card>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        {data.next && (
+          <Button
+            label="Continue learning →"
+            onPress={() =>
+              router.push({
+                pathname: '/practice',
+                params: { packId: data.next!.packId, questionId: data.next!.questionId },
+              })
+            }
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        )}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Pressable onPress={() => router.push('/review')}>
+          <Card>
+            <Row className="justify-between">
+              <View>
+                <Text className="text-base font-semibold text-ink">Review queue</Text>
+                <Text className="mt-0.5 text-sm text-slate">
+                  {data.dueCount === 0
+                    ? 'Nothing due — nice.'
+                    : `${data.dueCount} question${data.dueCount === 1 ? '' : 's'} due`}
+                </Text>
+              </View>
+              {data.dueCount > 0 && <Badge label={String(data.dueCount)} tone="primary" />}
+            </Row>
+          </Card>
+        </Pressable>
+
+        <View className="gap-2">
+          <Row className="justify-between">
+            <Text className="text-base font-semibold text-ink">Topics</Text>
+            <Pressable onPress={() => router.push('/packs')} hitSlop={8}>
+              <Text className="text-sm font-semibold text-primary">See all</Text>
+            </Pressable>
+          </Row>
+          {data.packs.map((p) => (
+            <Pressable key={p.id} onPress={() => router.push('/packs')}>
+              <Card className="py-3">
+                <Row className="justify-between">
+                  <Text className="text-sm font-semibold text-ink">{p.title}</Text>
+                  <Text className="text-xs text-slate">
+                    {p.done}/{p.total}
+                  </Text>
+                </Row>
+                <ProgressBar ratio={p.total ? p.done / p.total : 0} style={{ marginTop: 8 }} />
+              </Card>
+            </Pressable>
+          ))}
+        </View>
+
+        <Row className="gap-2">
+          <View className="flex-1">
+            <Button
+              label="Progress"
+              variant="secondary"
+              onPress={() => router.push('/progress')}
+            />
+          </View>
+          <View className="flex-1">
+            <Button
+              label="Bookmarks"
+              variant="secondary"
+              onPress={() => router.push('/bookmarks')}
+            />
+          </View>
+        </Row>
+
+        <Button
+          label="Mock Interview"
+          variant="secondary"
+          onPress={() => router.push('/mock-intro')}
+        />
+      </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
