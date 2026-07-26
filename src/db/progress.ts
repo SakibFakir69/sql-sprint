@@ -117,6 +117,34 @@ export async function hasPracticedToday(db: SQLiteDatabase, nowMs: number): Prom
   return (row?.n ?? 0) > 0;
 }
 
+// ---- Streak freeze (§8) ----
+
+/**
+ * Streak length that a freeze would restore: yesterday was missed but the
+ * day before ended a run. 0 = nothing to freeze (streak alive or long gone).
+ */
+export async function getFreezableStreak(db: SQLiteDatabase, nowMs: number): Promise<number> {
+  const dayMs = 86_400_000;
+  const rows = await db.getAllAsync<{ date: string }>(
+    'SELECT date FROM streaks WHERE completed = 1 ORDER BY date DESC LIMIT 366'
+  );
+  const done = new Set(rows.map((r) => r.date));
+  if (done.has(localDateKey(nowMs - dayMs))) return 0; // yesterday done — nothing broke
+  const anchor = nowMs - 2 * dayMs;
+  if (!done.has(localDateKey(anchor))) return 0; // no run to restore
+  let streak = 0;
+  while (done.has(localDateKey(anchor - streak * dayMs))) streak++;
+  return streak;
+}
+
+/** Fill in yesterday so the streak survives. Caller enforces §8 gating. */
+export async function applyStreakFreeze(db: SQLiteDatabase, nowMs: number): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO streaks (date, completed) VALUES (?, 1) ON CONFLICT (date) DO NOTHING',
+    localDateKey(nowMs - 86_400_000)
+  );
+}
+
 // ---- Bookmarks ----
 
 export async function toggleBookmark(

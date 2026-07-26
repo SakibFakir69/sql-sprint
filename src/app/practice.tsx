@@ -7,7 +7,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 
 import { QueryEditor } from '@/components/query-editor';
 import { SchemaViewer } from '@/components/schema-viewer';
@@ -21,6 +21,8 @@ import {
   recordAttempt,
   toggleBookmark,
 } from '@/db/progress';
+import { useIsPro } from '@/lib/access';
+import { showRewardedAd } from '@/lib/ads';
 import { judgeQuery, seedScratchDb } from '@/lib/judge';
 import { planStreakNudge } from '@/lib/notifications';
 import { openScratchDb } from '@/lib/scratch-db';
@@ -70,10 +72,37 @@ function PracticeBody({
   const [sql, setSql] = useState('');
   const [hintLevel, setHintLevel] = useState(0);
   const [running, setRunning] = useState(false);
+  const [unlockingHint, setUnlockingHint] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
   const [schemaOpen, setSchemaOpen] = useState(false);
   const runningRef = useRef(false);
   const questionId = question.id;
+  const isPro = useIsPro();
+
+  /**
+   * Hints 1-3 are always free. Hint 4 reveals the reference solution and is
+   * §8-gated: Pro sees it instantly, free tier watches a rewarded ad (per
+   * question — no persistence, so the cost repeats on the next question).
+   */
+  async function nextHint() {
+    if (hintLevel < 3) {
+      setHintLevel((h) => h + 1);
+      return;
+    }
+    if (hintLevel > 3 || unlockingHint) return;
+    if (isPro) {
+      setHintLevel(4);
+      return;
+    }
+    setUnlockingHint(true);
+    try {
+      const earned = await showRewardedAd();
+      if (earned) setHintLevel(4);
+      else Alert.alert('Solution locked', 'The ad has to finish before the solution is revealed.');
+    } finally {
+      setUnlockingHint(false);
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -188,10 +217,18 @@ function PracticeBody({
         <Row className="gap-2">
           <View className="flex-1">
             <Button
-              label={hintLevel >= 3 ? 'All hints shown' : `Hint (${hintLevel}/3)`}
+              label={
+                hintLevel >= 4
+                  ? 'Solution shown'
+                  : hintLevel === 3
+                    ? isPro
+                      ? 'Show solution'
+                      : 'Solution (watch ad)'
+                    : `Hint (${hintLevel}/3)`
+              }
               variant="secondary"
-              disabled={hintLevel >= 3}
-              onPress={() => setHintLevel((h) => Math.min(3, h + 1))}
+              disabled={hintLevel >= 4 || unlockingHint}
+              onPress={nextHint}
             />
           </View>
           <View className="flex-1">
@@ -207,13 +244,23 @@ function PracticeBody({
 
         {hintLevel > 0 && (
           <View className="gap-2">
-            {question.hints.slice(0, hintLevel).map((h, i) => (
+            {question.hints.slice(0, Math.min(3, hintLevel)).map((h, i) => (
               <View key={i} className="rounded-xl bg-amberSoft p-3">
                 <Text className="text-sm text-amber">
                   Hint {i + 1}: {h}
                 </Text>
               </View>
             ))}
+            {/* §8 hint 4: the near-solution itself. */}
+            {hintLevel >= 4 && (
+              <View className="rounded-xl bg-amberSoft p-3">
+                <Text className="text-sm font-semibold text-amber">Hint 4: one correct solution</Text>
+                <Text className="mt-1 font-mono text-xs text-amber">{question.referenceSolution}</Text>
+                <Text className="mt-2 text-xs text-amber">
+                  Other queries can pass too — grading compares output, not text.
+                </Text>
+              </View>
+            )}
           </View>
         )}
         <AdBanner />

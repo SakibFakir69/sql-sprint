@@ -3,14 +3,15 @@
  * Tag accuracy joins attempt outcomes against pack question tags — the DB
  * stays topic-agnostic (§2).
  */
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card, ProgressBar, Row, Screen, ScreenTitle } from '@/components/ui';
+import { Button, Card, ProgressBar, Row, Screen, ScreenTitle } from '@/components/ui';
 import { getAllPacks } from '@/content/registry';
 import { getAttemptOutcomes, getPassedQuestionIds } from '@/db/progress';
+import { useIsPro } from '@/lib/access';
 
 interface TagStat {
   tag: string;
@@ -29,6 +30,7 @@ const MIN_ATTEMPTS = 3;
 
 export default function ProgressScreen() {
   const db = useSQLiteContext();
+  const isPro = useIsPro();
   const [packStats, setPackStats] = useState<PackStat[]>([]);
   const [weakTags, setWeakTags] = useState<TagStat[]>([]);
 
@@ -36,6 +38,8 @@ export default function ProgressScreen() {
     useCallback(() => {
       let cancelled = false;
       (async () => {
+        // §8: weak-pattern detection is Pro-only and never ad-unlockable, so
+        // the tag aggregation is skipped entirely for free users.
         const packs: PackStat[] = [];
         const tagByQuestion = new Map<string, string[]>();
         for (const pack of getAllPacks()) {
@@ -47,6 +51,14 @@ export default function ProgressScreen() {
             total: pack.questions.length,
           });
           for (const q of pack.questions) tagByQuestion.set(q.id, q.tags);
+        }
+
+        if (!isPro) {
+          if (!cancelled) {
+            setPackStats(packs);
+            setWeakTags([]);
+          }
+          return;
         }
 
         const outcomes = await getAttemptOutcomes(db);
