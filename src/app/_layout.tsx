@@ -2,10 +2,12 @@ import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import '@/global.css';
 import { syncPacksToDb } from '@/content/loader';
 import { getSetting, migrateDbIfNeeded, setSetting } from '@/db/schema';
+import { initAds } from '@/lib/ads';
 import { registerProPersistence, restorePro } from '@/lib/iap';
 import { usePalette } from '@/lib/theme';
 import { useAppStore, type SkillLevel } from '@/store/app-store';
@@ -40,6 +42,10 @@ async function initDb(db: SQLiteDatabase) {
 
 export default function RootLayout() {
   const palette = usePalette();
+  useEffect(() => {
+    // Fire-and-forget; ads must never block or gate anything.
+    initAds();
+  }, []);
   return (
     <SQLiteProvider databaseName="sqlsprint.db" onInit={initDb}>
       <StatusBar style="auto" />

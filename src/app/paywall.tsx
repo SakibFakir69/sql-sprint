@@ -1,14 +1,18 @@
 /**
- * Pro paywall (§6.11): feature comparison mirroring the §8 tier table.
- * Purchase/restore run through src/lib/iap.ts; the "watch ad" row explains
- * the rewarded path (rewarded ads land in step 8).
+ * Pro paywall (§6.11): feature comparison mirroring the §8 tier table, plus
+ * the rewarded-ad 24h unlock path when arriving from a specific locked pack.
+ * §8 hard rule: the rewarded path NEVER appears for the mock-interview gate,
+ * and only one pack can hold the rotating 24h unlock at a time.
  */
 import { router, useLocalSearchParams } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
+import { getActiveTempUnlock, grantTempUnlock } from '@/db/progress';
 import { useIsPro } from '@/lib/access';
+import { showRewardedAd, TEMP_UNLOCK_MS } from '@/lib/ads';
 import { purchasePro, restorePro } from '@/lib/iap';
 
 const ROWS: { feature: string; free: string; ad: string; pro: string }[] = [
@@ -21,9 +25,37 @@ const ROWS: { feature: string; free: string; ad: string; pro: string }[] = [
 ];
 
 export default function PaywallScreen() {
-  const { feature } = useLocalSearchParams<{ packId?: string; feature?: string }>();
+  const { feature, packId } = useLocalSearchParams<{ packId?: string; feature?: string }>();
+  const db = useSQLiteContext();
   const isPro = useIsPro();
   const [busy, setBusy] = useState(false);
+
+  async function watchAd() {
+    if (!packId) return;
+    setBusy(true);
+    try {
+      // §8: one rotating temp unlock at a time — refuse a second while one is live.
+      const active = await getActiveTempUnlock(db, Date.now());
+      if (active && active !== packId) {
+        Alert.alert(
+          'Unlock already in use',
+          'Another pack is currently unlocked. You can unlock one pack per 24 hours — or get Pro for everything, forever.'
+        );
+        return;
+      }
+      const earned = await showRewardedAd();
+      if (earned) {
+        await grantTempUnlock(db, packId, Date.now() + TEMP_UNLOCK_MS);
+        Alert.alert('Unlocked for 24 hours', 'Enjoy the pack — progress you make is kept forever.', [
+          { text: 'Start practicing', onPress: () => router.back() },
+        ]);
+      } else {
+        Alert.alert('No reward earned', 'The ad has to finish before the pack unlocks.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function buy() {
     setBusy(true);
@@ -96,6 +128,11 @@ export default function PaywallScreen() {
         ) : (
           <>
             <Button label="Get Pro — $2.99 one-time" onPress={buy} />
+            {/* Rewarded unlock only for a specific locked PACK — never for
+                the mock-interview gate (§8 hard rule). */}
+            {packId && feature !== 'mock' && (
+              <Button label="Watch an ad → 24h unlock" variant="secondary" onPress={watchAd} />
+            )}
             <Button label="Restore purchase" variant="secondary" onPress={restore} />
           </>
         )}

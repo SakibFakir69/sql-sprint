@@ -9,6 +9,7 @@ import { Text, View } from 'react-native';
 import { ResultDiff } from '@/components/result-diff';
 import { Button, Card, Row, Screen } from '@/components/ui';
 import { getPack } from '@/content/registry';
+import { maybeShowInterstitial } from '@/lib/ads';
 import { useAppStore } from '@/store/app-store';
 
 export default function ResultScreen() {
@@ -35,7 +36,10 @@ export default function ResultScreen() {
     router.back();
   }
 
-  function next() {
+  async function next() {
+    // Between questions is the ONLY interstitial slot (never mid-query);
+    // frequency capping happens inside maybeShowInterstitial.
+    if (passed) await maybeShowInterstitial();
     if (mode === 'review') {
       shiftReviewQueue();
       const upNext = reviewQueue[1]; // [0] is the question just answered

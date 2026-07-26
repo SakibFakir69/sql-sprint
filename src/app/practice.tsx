@@ -11,6 +11,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { QueryEditor } from '@/components/query-editor';
 import { SchemaViewer } from '@/components/schema-viewer';
+import { AdBanner } from '@/components/ad-banner';
 import { Badge, Button, Card, Row, Screen, ScreenTitle } from '@/components/ui';
 import { getPack } from '@/content/registry';
 import {
@@ -211,6 +212,7 @@ function PracticeBody({
             ))}
           </View>
         )}
+        <AdBanner />
       </View>
     </Screen>
   );
