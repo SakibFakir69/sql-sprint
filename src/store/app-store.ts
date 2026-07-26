@@ -25,6 +25,8 @@ export interface MockSession {
   questionIds: string[];
   currentIndex: number;
   correct: number;
+  /** Pass/fail per answered question, parallel to questionIds (final score screen). */
+  results: boolean[];
   startedAt: number;
   timeLimitMs: number;
 }
@@ -66,6 +68,7 @@ export const useAppStore = create<AppState>((set) => ({
               ...s.mock,
               currentIndex: s.mock.currentIndex + 1,
               correct: s.mock.correct + (correct ? 1 : 0),
+              results: [...s.mock.results, correct],
             },
           }
         : {}

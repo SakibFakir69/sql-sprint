@@ -57,13 +57,33 @@ export default function MockScreen() {
     return (
       <Screen>
         <ScreenTitle title="Interview complete" />
-        <View className="gap-3">
+        <View className="gap-3 pb-6">
           <Card className="items-center py-8">
             <Text className="text-5xl font-bold text-ink">{pct}%</Text>
             <Text className="mt-2 text-sm text-slate">
               {mock.correct} of {total} correct
               {timeLeft === 0 && mock.currentIndex < total ? ' — time ran out' : ''}
             </Text>
+          </Card>
+          {/* Per-question results (§6.6): unanswered questions show as skipped. */}
+          <Card>
+            {mock.questionIds.map((key, i) => {
+              const [packId, questionId] = key.split(':');
+              const pack = getPack(packId);
+              const question = pack.questions.find((q) => q.id === questionId);
+              const outcome = i < mock.results.length ? mock.results[i] : null;
+              return (
+                <Row key={key} className={`justify-between gap-3 py-1.5 ${i > 0 ? 'border-t border-line/50' : ''}`}>
+                  <Text numberOfLines={1} className="flex-1 text-sm text-ink">
+                    {i + 1}. {question?.prompt ?? questionId}
+                  </Text>
+                  <Badge
+                    label={outcome === null ? 'skipped' : outcome ? '✓' : '✗'}
+                    tone={outcome === null ? 'slate' : outcome ? 'correct' : 'wrong'}
+                  />
+                </Row>
+              );
+            })}
           </Card>
           <Text className="text-center text-sm text-slate">
             Missed questions have been scheduled into your review queue.

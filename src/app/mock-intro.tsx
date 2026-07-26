@@ -31,6 +31,7 @@ export default function MockIntroScreen() {
       questionIds: shuffled.map((s) => `${s.packId}:${s.q.id}`),
       currentIndex: 0,
       correct: 0,
+      results: [],
       startedAt: Date.now(),
       timeLimitMs: TIME_LIMIT_MS,
     });
