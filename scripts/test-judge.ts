@@ -269,6 +269,26 @@ async function run() {
     await db.close();
   }
 
+  // ---- 12b. Unordered cellDiff rowIndex points at the user's ORIGINAL row,
+  // not its position in the judge's internal canonical sort.
+  {
+    // Expected (canonical sort puts Ben before Cara): user returns Cara first
+    // with a wrong salary. The bad cell lives at original row 0.
+    const comp = compareResults(
+      { columns: ['name', 'salary'], rows: [['Ben', 72000], ['Cara', 81000]], orderMatters: false },
+      { columns: ['name', 'salary'], rows: [['Cara', 99999], ['Ben', 72000]] }
+    );
+    check(
+      'unordered cellDiff rowIndex maps to original user row',
+      !comp.passed &&
+        comp.cellDiffs.length === 1 &&
+        comp.cellDiffs[0].rowIndex === 0 &&
+        comp.cellDiffs[0].columnIndex === 1 &&
+        comp.cellDiffs[0].actual === 99999,
+      comp
+    );
+  }
+
   // ---- 13. Float epsilon tolerance
   {
     const comp = compareResults(
