@@ -170,7 +170,7 @@ function PracticeBody({
   const qIndex = pack.questions.findIndex((q) => q.id === question.id);
 
   return (
-    <Screen>
+    <Screen footer={<AdBanner />}>
       <ScreenTitle
         back
         title={pack.title}
@@ -263,7 +263,6 @@ function PracticeBody({
             )}
           </View>
         )}
-        <AdBanner />
       </View>
     </Screen>
   );

@@ -3,7 +3,7 @@
  * the skill-level's recommended pack, due-for-review count, pack progress
  * bars. Re-queries on focus so returning from practice refreshes.
  */
-import { router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
@@ -23,7 +23,7 @@ import { getSetting, setSetting } from '@/db/schema';
 import { useIsPro, useReviewablePackIds } from '@/lib/access';
 import { showRewardedAd } from '@/lib/ads';
 import { getDueCount } from '@/lib/srs';
-import { useAppStore, type SkillLevel } from '@/store/app-store';
+import { useAppStore } from '@/store/app-store';
 
 interface HomeData {
   streak: number;
@@ -35,22 +35,10 @@ interface HomeData {
   next: { packId: string; questionId: string } | null;
 }
 
-/** Recommended starting order per onboarding skill level (§6.1). */
-function packOrderFor(skill: SkillLevel | null): string[] {
-  const all = getAllPacks().map((p) => p.id);
-  const preferred =
-    skill === 'interview-prep'
-      ? ['interview-sets', 'joins', 'aggregations']
-      : skill === 'some-experience'
-        ? ['joins', 'aggregations', 'select-filtering']
-        : ['select-filtering'];
-  return [...preferred.filter((id) => all.includes(id)), ...all.filter((id) => !preferred.includes(id))];
-}
-
 export default function HomeScreen() {
   const db = useSQLiteContext();
   const isPro = useIsPro();
-  const skillLevel = useAppStore((s) => s.skillLevel);
+  const onboarded = useAppStore((s) => s.onboarded);
   const reviewablePackIds = useReviewablePackIds();
   const [data, setData] = useState<HomeData | null>(null);
   const [freezing, setFreezing] = useState(false);
@@ -66,7 +54,6 @@ export default function HomeScreen() {
         getSetting(db, 'lastFreezeDate'),
         getDueCount(db, reviewablePackIds, now),
       ]);
-      const byId = new Map(getAllPacks().map((p) => [p.id, p]));
       const packs = [];
       const passedByPack = new Map<string, Set<string>>();
       for (const pack of getAllPacks()) {
@@ -74,11 +61,11 @@ export default function HomeScreen() {
         passedByPack.set(pack.id, passed);
         packs.push({ id: pack.id, title: pack.title, done: passed.size, total: pack.questions.length });
       }
-      // "Continue" targets the first unfinished question in skill-recommended
-      // order, skipping packs the user can't open right now.
+      // "Continue" targets the first unfinished question in registry display
+      // order (free pack first), skipping packs the user can't open right now.
       let next: HomeData['next'] = null;
-      for (const id of packOrderFor(skillLevel)) {
-        const pack = byId.get(id)!;
+      for (const pack of getAllPacks()) {
+        const id = pack.id;
         if (pack.tier === 'pro' && !isPro) {
           const until = await getTempUnlockUntil(db, id);
           if (!until || until <= now) continue;
@@ -103,7 +90,7 @@ export default function HomeScreen() {
     return () => {
       cancelled = true;
     };
-  }, [db, reviewablePackIds, skillLevel, isPro]);
+  }, [db, reviewablePackIds, isPro]);
 
   useFocusEffect(reload);
 
@@ -135,6 +122,11 @@ export default function HomeScreen() {
       setFreezing(false);
     }
   }
+
+  // First launch: declarative redirect once the root stack is mounted. (The
+  // old imperative router.replace from _layout's onInit ran before the Stack
+  // existed and died silently → white screen.)
+  if (!onboarded) return <Redirect href="/onboarding" />;
 
   if (!data) return <Screen>{null}</Screen>;
 

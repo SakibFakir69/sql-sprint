@@ -44,17 +44,23 @@
     "tsx": "^4.23.1",
     "typescript": "~6.0.3"
   },
-  "scripts": {
+    "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "prebuild": "expo prebuild --clean",
+    "clean": "rm -rf node_modules android ios .expo && npm install",
+    "build:dev": "eas build --platform android --profile development",
+    "build:android": "eas build --platform android",
+    "build:android:preview": "eas build --platform android --profile preview",
+    "build:android:local": "eas build --platform android --local",
+    "submit:android": "eas submit --platform android",
+    "update": "eas update",
     "typecheck": "tsc --noEmit",
-    "test:judge": "tsx scripts/test-judge.ts",
-    "test:packs": "tsx scripts/test-packs.ts",
-    "validate-pack": "tsx scripts/validate-pack.ts"
+    "doctor": "expo doctor"
   },
   "private": true
 }

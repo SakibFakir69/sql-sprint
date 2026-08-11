@@ -13,17 +13,23 @@
  * never touch the purchase SDK directly.
  */
 
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
 import { useAppStore } from '@/store/app-store';
 
 export const PRO_PRODUCT_ID = 'com.sevenventurelabs.sqlsprint.pro';
 
-// Defensive load — absent in Expo Go / web / headless bundling.
+// Defensive load — the JS module resolves in Expo Go but its native module
+// ('ExpoIap') doesn't exist there, so skip the require entirely in the Go
+// client and fall back to the __DEV__ stub without an attempt-per-call.
 let IAP: typeof import('expo-iap') | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- guarded optional native module
-  IAP = require('expo-iap');
-} catch {
-  IAP = null;
+if (Constants.executionEnvironment !== ExecutionEnvironment.StoreClient) {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- guarded optional native module
+    IAP = require('expo-iap');
+  } catch {
+    IAP = null;
+  }
 }
 
 let connected = false;

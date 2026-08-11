@@ -17,8 +17,8 @@ import {
   setNotificationsEnabled,
 } from '@/lib/notifications';
 
-/** Store-listing privacy policy (§6.10). Hosted via GitHub Pages (docs/privacy.html). */
-const PRIVACY_URL = 'https://sakibfakir69.github.io/sql-sprint/privacy.html';
+/** Store-listing privacy policy (§6.10). Hosted on Netlify. */
+const PRIVACY_URL = 'https://spiffy-puppy-ba054e.netlify.app/';
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();

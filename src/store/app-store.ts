@@ -8,8 +8,6 @@ import { create } from 'zustand';
 import type { JudgeOutcome } from '@/lib/judge';
 import type { Question } from '@/types/content';
 
-export type SkillLevel = 'beginner' | 'some-experience' | 'interview-prep';
-
 export interface LastRun {
   packId: string;
   question: Question;
@@ -33,13 +31,12 @@ export interface MockSession {
 
 interface AppState {
   onboarded: boolean;
-  skillLevel: SkillLevel | null;
   /** Pro entitlement mirror — written only by src/lib/iap.ts (§9). */
   isPro: boolean;
   lastRun: LastRun | null;
   mock: MockSession | null;
   reviewQueue: { packId: string; questionId: string }[];
-  setOnboarded: (skill: SkillLevel) => void;
+  setOnboarded: () => void;
   setPro: (v: boolean) => void;
   setLastRun: (run: LastRun | null) => void;
   startMock: (s: MockSession) => void;
@@ -51,12 +48,11 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set) => ({
   onboarded: true, // corrected from DB during boot before first paint
-  skillLevel: null,
   isPro: false,
   lastRun: null,
   mock: null,
   reviewQueue: [],
-  setOnboarded: (skillLevel) => set({ onboarded: true, skillLevel }),
+  setOnboarded: () => set({ onboarded: true }),
   setPro: (isPro) => set({ isPro }),
   setLastRun: (lastRun) => set({ lastRun }),
   startMock: (mock) => set({ mock }),

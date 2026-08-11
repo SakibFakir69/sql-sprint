@@ -1,7 +1,9 @@
 /**
- * SQL query editor: dark monospace input with a live syntax-highlight overlay.
- * The transparent TextInput sits on top of a highlighted mirror so we get
- * native text editing plus colored keywords without a webview.
+ * SQL query editor: dark monospace input with live syntax highlighting.
+ * Highlighted tokens are rendered as nested <Text> children of the TextInput
+ * (RN renders children as styled spans), so the visible text IS the colored
+ * text — no transparent-overlay tricks that break on Android (where the
+ * typed text rendered in the platform default color over the dark bg).
  */
 import { useMemo, useState } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
@@ -56,19 +58,9 @@ export function QueryEditor({
       className={`overflow-hidden rounded-2xl border-2 bg-editor ${focused ? 'border-primary' : 'border-line'}`}
       style={{ minHeight }}
     >
-      {/* Highlighted mirror underneath… */}
-      <Text style={[FONT, { padding: 14, position: 'absolute', top: 0, left: 0, right: 0 }]}>
-        {tokens.map((t, i) => (
-          <Text key={i} style={[FONT, { color: t.color }]}>
-            {t.text}
-          </Text>
-        ))}
-      </Text>
-      {/* …transparent editable input on top. */}
       <TextInput
         multiline
         editable={editable}
-        value={value}
         onChangeText={onChange}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -78,19 +70,31 @@ export function QueryEditor({
         spellCheck={false}
         placeholder="SELECT …"
         placeholderTextColor="#4a5a70"
+        keyboardAppearance="dark"
         style={[
           FONT,
           {
             padding: 14,
             minHeight,
-            color: 'transparent',
+            // Fallback for any un-tokenized text (e.g. mid-composition):
+            // light ink, never the platform default black.
+            color: editorTokens.plain,
             textAlignVertical: 'top',
           },
         ]}
         // Keep the caret visible against the dark editor.
         cursorColor="#7cb3ff"
         selectionColor="#2a4a7f"
-      />
+      >
+        {/* Children render as styled spans — this is the visible, colored text. */}
+        <Text style={FONT}>
+          {tokens.map((t, i) => (
+            <Text key={i} style={[FONT, { color: t.color }]}>
+              {t.text}
+            </Text>
+          ))}
+        </Text>
+      </TextInput>
     </View>
   );
 }

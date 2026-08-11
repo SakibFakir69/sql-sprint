@@ -25,15 +25,15 @@ try {
   GMA = null;
 }
 
-/** Live ad unit ids — replace with real units before store submission. */
+/** Live AdMob ad unit ids (app ca-app-pub-6208140455870067~2739041062). */
 export const AD_UNITS = {
-  banner: 'ca-app-pub-3940256099942544/6300978111', // Google sample (TODO: live unit)
-  interstitial: 'ca-app-pub-3940256099942544/1033173712', // Google sample (TODO: live unit)
-  rewarded: 'ca-app-pub-3940256099942544/5224354917', // Google sample (TODO: live unit)
+  banner: 'ca-app-pub-6208140455870067/4063610882',
+  interstitial: 'ca-app-pub-6208140455870067/2124943336',
+  rewarded: 'ca-app-pub-6208140455870067/9756021343',
 };
 
 /** Interstitial after every Nth completed question, only between questions. */
-export const INTERSTITIAL_EVERY_N_QUESTIONS = 4;
+export const INTERSTITIAL_EVERY_N_QUESTIONS = 1;
 /** Rewarded unlock duration (§8: 1 pack per 24h). */
 export const TEMP_UNLOCK_MS = 24 * 60 * 60 * 1000;
 
